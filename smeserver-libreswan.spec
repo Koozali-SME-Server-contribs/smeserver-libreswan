@@ -1,6 +1,6 @@
 %define name smeserver-libreswan
 %define version 0.5
-%define release 38
+%define release 40
 Summary: Plugin to enable IPSEC connections
 Name: %{name}
 Version: %{version}
@@ -14,14 +14,22 @@ Source: %{name}-%{version}.tar.xz
 BuildRoot: /var/tmp/%{name}-%{version}
 BuildArchitectures: noarch
 BuildRequires: e-smith-devtools
-Requires:  e-smith-release >= 9.2
-Requires:  libreswan >= 3.29
+Requires:  e-smith-release >= 11.0
+Requires:  libreswan >= 4.12
 AutoReqProv: no
 
 %description
 Libreswan is a free software implementation of the most widely supported and standardised VPN protocol based on ("IPsec") and the Internet Key Exchange ("IKE")
 
 %changelog
+* Fri Jun 12 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-40.sme
+- Try and fix xl2tpd warnings in ipsec-update
+- Fix smartmatch in /etc/ipsec.conf
+- Run perltidy on files
+
+* Wed Jun 10 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-39.sme
+- Update for SME v11 and Libreswan 4.x
+
 * Wed Feb 12 2025 cvs2git.sh aka Brian Read <brianr@koozali.org> 0.5-38.sme
 - Roll up patches and move to git repo [SME: 12338]
 
@@ -34,7 +42,7 @@ Libreswan is a free software implementation of the most widely supported and sta
 
 * Wed May 24 2023 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-36.sme
 - Change ipsec.conf log setting
-- Create /var/log/pluto/pluto.log 
+- Create /var/log/pluto/pluto.log
 - Add reauth 'yes' as an added option
 - Update createlinks
 
@@ -82,7 +90,7 @@ Libreswan is a free software implementation of the most widely supported and sta
 * Thu Jan 26 2017 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-25.sme
  - Fix the ipsec.conf as well
  - remove automatic \@ in IDs - Fixes [SME: 9729]
- 
+
 * Thu Jan 26 2017 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-24.sme
  - remove automatic \@ in IDs - Fixes [SME: 9729]
  - fix swapped left/right IDs in password file
@@ -244,7 +252,7 @@ rm -rf %{name}-%{version}
 #/sbin/e-smith/expand-template /etc/inittab
 #/sbin/init q
 
-if [[ ! -d /var/log/pluto ]] 
+if [[ ! -d /var/log/pluto ]]
 then
     mkdir /var/log/pluto
 fi
