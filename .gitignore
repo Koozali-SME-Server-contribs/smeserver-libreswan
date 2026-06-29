@@ -3,3 +3,4 @@
 *spec-20*
 *.tar.gz
 *.xz
+*.code-workspace

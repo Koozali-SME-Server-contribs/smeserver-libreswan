@@ -25,7 +25,7 @@
         $OUT .= "    #protostack=netkey\n";
         $OUT .= "    plutodebug=$debugstatus\n";
         $OUT .= "    #klipsdebug=none\n";
-        $OUT .= "    log=/var/log/pluto/pluto.log\n";
+        $OUT .= "    logfile=/var/log/pluto/pluto.log\n";
         $OUT .= "    dumpdir=/var/run/pluto/\n";
 
         if ( $keepalive ne '' ) {

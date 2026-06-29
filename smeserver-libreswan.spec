@@ -1,6 +1,6 @@
 %define name smeserver-libreswan
 %define version 0.5
-%define release 40
+%define release 41
 Summary: Plugin to enable IPSEC connections
 Name: %{name}
 Version: %{version}
@@ -15,13 +15,17 @@ BuildRoot: /var/tmp/%{name}-%{version}
 BuildArchitectures: noarch
 BuildRequires: e-smith-devtools
 Requires:  e-smith-release >= 11.0
-Requires:  libreswan >= 4.12
+Requires:  libreswan >= 5.0
 AutoReqProv: no
 
 %description
 Libreswan is a free software implementation of the most widely supported and standardised VPN protocol based on ("IPsec") and the Internet Key Exchange ("IKE")
 
 %changelog
+* Fri Jun 12 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-41.sme
+- Fix logfile
+- Update settings for Libreswan 5.x
+
 * Fri Jun 12 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-40.sme
 - Try and fix xl2tpd warnings in ipsec-update
 - Fix smartmatch in /etc/ipsec.conf

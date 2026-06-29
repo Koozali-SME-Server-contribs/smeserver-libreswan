@@ -82,31 +82,49 @@
                         $OUT .= "    auto=$auto\n";
                     }
 
-                    # We should change ipsecversion to 'ikev2'
+                    # DNSSec - the built in default is yes
+                    my $dnssec
+                        = $ipsecDB->get_prop( $ipsecprop, 'dnssec' )
+                        || $configDB->get_prop( $dbKey, 'dnssec' )
+                        || 'no';
+                    $OUT .= "    dnssec=$dnssec\n";
+
+                    # We should change ipsecversion to keyexchange
                     my $ipsecversion
                         = $ipsecDB->get_prop( $ipsecprop, 'ipsecversion' )
                         || $configDB->get_prop( $dbKey, 'ipsecversion' )
-                        || 'permit';
-                    $OUT .= "    ikev2=$ipsecversion\n";
+                        || 'ike2';
+                    $OUT .= "    keyexchange=$ipsecversion\n";
 
-                    # Set the Phase one and Phase two default strengths - these are set to aes
+                    # IKE encryption/authentication algorithm to be used for the connection
                     my $ike
                         = $ipsecDB->get_prop( $ipsecprop, 'ike' )
                         || $configDB->get_prop( $dbKey, 'ike' )
                         || '';
 
                     unless ( $ike eq '' ) {
-                        $OUT .= "#    ike=$ike\n";
+                        $OUT .= "    ike=$ike\n";
                     }
 
-                    # We should change phase2 to phase2alg. And now should be esp
+                    # Specifies the algorithms that will be offered/accepted when negotiating a a Child SA
+                    # See PFS docs to0
                     my $esp
-                        = $ipsecDB->get_prop( $ipsecprop, 'phase2' )
-                        || $configDB->get_prop( $dbKey, 'phase2' )
+                        = $ipsecDB->get_prop( $ipsecprop, 'esp' )
+                        || $configDB->get_prop( $dbKey, 'esp' )
                         || '';
 
                     unless ( $esp eq '' ) {
-                        $OUT .= "#    esp=$esp\n";
+                        $OUT .= "    esp=$esp\n";
+                    }
+
+                    # Sets the type of SA that will be produced. Valid options are: esp for encryption (the default),
+                    my $phase2
+                        = $ipsecDB->get_prop( $ipsecprop, 'phase2' )
+                        || $configDB->get_prop( $dbKey, 'phase2' )
+                        || 'esp';
+
+                    unless ( $esp eq '' ) {
+                        $OUT .= "    phase2=$esp\n";
                     }
 
                     # mtu can only be set per connection
@@ -133,7 +151,7 @@
                     my $ikelifetime
                         = $ipsecDB->get_prop( $ipsecprop, 'ikelifetime' )
                         || $configDB->get_prop( $dbKey, 'ikelifetime' )
-                        || '3600s';
+                        || '28800s';
                     $OUT .= "    ikelifetime=$ikelifetime\n";
                     my $salifetime
                         = $ipsecDB->get_prop( $ipsecprop, 'salifetime' )
