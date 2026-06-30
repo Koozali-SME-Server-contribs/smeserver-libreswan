@@ -32,6 +32,10 @@
             $OUT .= "    keep-alive=$keepalive\n";
         }
 
+        # DNSSec - the built in default is yes
+        my $dnssec = $configDB->get_prop( $dbKey, 'dnssec' ) || 'no';
+        $OUT .= "    dnssec-enable=$dnssec\n";
+
         # This should get all the connections in an array
         my @connections     = $ipsecDB->keys;
         my $virtual_private = '';

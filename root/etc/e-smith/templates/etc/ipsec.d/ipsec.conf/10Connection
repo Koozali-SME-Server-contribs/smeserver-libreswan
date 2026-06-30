@@ -82,13 +82,6 @@
                         $OUT .= "    auto=$auto\n";
                     }
 
-                    # DNSSec - the built in default is yes
-                    my $dnssec
-                        = $ipsecDB->get_prop( $ipsecprop, 'dnssec' )
-                        || $configDB->get_prop( $dbKey, 'dnssec' )
-                        || 'no';
-                    $OUT .= "    dnssec=$dnssec\n";
-
                     # We should change ipsecversion to keyexchange
                     my $ipsecversion
                         = $ipsecDB->get_prop( $ipsecprop, 'ipsecversion' )
@@ -141,42 +134,41 @@
                         || $configDB->get_prop( $dbKey, 'forceencaps' )
                         || 'no';
                     $OUT .= "    encapsulation=$forceencaps\n";
-                    my $keyingtries
-                        = $ipsecDB->get_prop( $ipsecprop, 'keyingtries' )
-                        || $configDB->get_prop( $dbKey, 'keyingtries' )
-                        || '%forever';
-                    $OUT .= "    keyingtries=$keyingtries\n";
+
+                    # keyringtries deprecated
 
                     # Following come from ipsecDB or configDB or hardcoded
                     my $ikelifetime
                         = $ipsecDB->get_prop( $ipsecprop, 'ikelifetime' )
                         || $configDB->get_prop( $dbKey, 'ikelifetime' )
-                        || '28800s';
+                        || '8h';
                     $OUT .= "    ikelifetime=$ikelifetime\n";
                     my $salifetime
                         = $ipsecDB->get_prop( $ipsecprop, 'salifetime' )
                         || $configDB->get_prop( $dbKey, 'salifetime' )
-                        || '28800s';
+                        || '8h';
                     $OUT .= "    salifetime=$salifetime\n";
 
-                    # Add is for incoming and is better that server dpd is ignored
-                    # Disabled for now
-                    #   if ( $auto ne 'add' ) {}
-                    my $dpdaction
-                        = $ipsecDB->get_prop( $ipsecprop, 'dpdaction' )
-                        || $configDB->get_prop( $dbKey, 'dpdaction' )
-                        || 'restart';
-                    $OUT .= "    dpdaction=$dpdaction\n";
+                    # dpdaction deprecated
+
                     my $dpddelay
                         = $ipsecDB->get_prop( $ipsecprop, 'dpddelay' )
                         || $configDB->get_prop( $dbKey, 'dpddelay' )
                         || '0';
                     $OUT .= "    dpddelay=$dpddelay\n";
+
                     my $dpdtimeout
                         = $ipsecDB->get_prop( $ipsecprop, 'dpdtimeout' )
                         || $configDB->get_prop( $dbKey, 'dpdtimeout' )
+                        || '30';
+                    $OUT .= "    dpdtimeout=$dpdtimeout\n";
+
+                    my $retransmittimeout
+                        = $ipsecDB->get_prop( $ipsecprop, 'retransmit-timeout' )
+                        || $configDB->get_prop( $dbKey, 'retransmit-timeout' )
                         || '60';
-                    $OUT .= "    retransmit-timeout=$dpdtimeout\n";
+                    $OUT .= "    retransmit-timeout=$retransmittimeout\n";
+
 
                     # default to yes unless overridden in the connection db
                     my $pfs = $ipsecDB->get_prop( $ipsecprop, 'pfs' ) || 'yes';
