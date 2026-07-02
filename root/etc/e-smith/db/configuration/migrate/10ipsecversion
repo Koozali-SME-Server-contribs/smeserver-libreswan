@@ -1,0 +1,29 @@
+{
+    my $ipsecKey     = $DB->get('ipsec');
+    my $ipsecversion = $ipsecKey->get_prop( '$ipsecKey', 'ipsecversion' );
+
+    unless ( $ipsecversion eq '' || 'ikev2' ) {
+        $ipsecKey->set_prop( 'ipsecversion', 'ikev2' );
+    }
+
+    # Remove dpdaction=restart
+    my $dpdaction = $ipsecKey->get_prop( '$ipsecKey', 'dpdaction' );
+    $ipsecKey->delete_prop( '$ipsecKey', 'dpdaction' ) if ( defined $dpdaction );
+
+    # remove keyringtries
+    my $keyringtries = $ipsecKey->get_prop( '$ipsecKey', 'keyringtries' );
+    $ipsecKey->delete_prop( '$ipsecKey', 'keyringtries' ) if ( defined $keyringtries );
+
+    # remove IKE
+    my $ike = $ipsecKey->get_prop( '$ipsecKey', 'ike' );
+    $ipsecKey->delete_prop( '$ipsecKey', 'ike' ) if ( defined $ike );
+    
+    # remove ESP
+    my $esp = $ipsecKey->get_prop( '$ipsecKey', 'esp' );
+    $ipsecKey->delete_prop( '$ipsecKey', 'esp' ) if ( defined $esp );
+
+    # remove phase2
+    my $phase2 = $ipsecKey->get_prop( '$ipsecKey', 'phase2' );
+    $ipsecKey->delete_prop( '$ipsecKey', 'phase2' ) if ( defined $phase2 );
+
+}

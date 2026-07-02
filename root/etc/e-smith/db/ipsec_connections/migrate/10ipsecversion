@@ -1,0 +1,33 @@
+{
+    my $ipsecDB = esmith::ConfigDB->open_ro('ipsec_connections')
+        or die("cant connect to ipsec database");
+    my @connections = $ipsecDB->keys;
+
+    foreach my $ipsecprop (@connections) {
+        my $ipsecversion = $ipsecDB->get_prop( $ipsecprop, 'ipsecversion' );
+
+        unless ( $ipsecversion eq '' || 'ikev2' ) {
+            $ipsecDB->set_prop( 'ipsecversion', 'ikev2' );
+        }
+
+        # Remove dpdaction=restart
+        my $dpdaction = $ipsecDB->get_prop( '$ipsecDB', 'dpdaction' );
+        $ipsecDB->delete_prop( '$ipsecDB', 'dpdaction' ) if ( defined $dpdaction );
+
+        # remove keyringtries
+        my $keyringtries = $ipsecDB->get_prop( '$ipsecDB', 'keyringtries' );
+        $ipsecDB->delete_prop( '$ipsecDB', 'keyringtries' ) if ( defined $keyringtries );
+
+        # remove IKE
+        my $ike = $ipsecDB->get_prop( '$ipsecDB', 'ike' );
+        $ipsecDB->delete_prop( '$ipsecDB', 'ike' ) if ( defined $ike );
+
+        # remove ESP
+        my $esp = $ipsecDB->get_prop( '$ipsecDB', 'esp' );
+        $ipsecDB->delete_prop( '$ipsecDB', 'esp' ) if ( defined $esp );
+
+        # remove phase2
+        my $phase2 = $ipsecDB->get_prop( '$ipsecDB', 'phase2' );
+        $ipsecDB->delete_prop( '$ipsecDB', 'phase2' ) if ( defined $phase2 );
+    } ## end foreach my $ipsecprop (@connections)
+}

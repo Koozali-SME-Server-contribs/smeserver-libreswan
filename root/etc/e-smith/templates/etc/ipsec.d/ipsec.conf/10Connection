@@ -86,7 +86,7 @@
                     my $ipsecversion
                         = $ipsecDB->get_prop( $ipsecprop, 'ipsecversion' )
                         || $configDB->get_prop( $dbKey, 'ipsecversion' )
-                        || 'ike2';
+                        || 'ikev2';
                     $OUT .= "    keyexchange=$ipsecversion\n";
 
                     # IKE encryption/authentication algorithm to be used for the connection
