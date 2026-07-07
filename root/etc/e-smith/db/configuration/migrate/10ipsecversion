@@ -1,29 +1,31 @@
 {
-    my $ipsecKey     = $DB->get('ipsec');
-    my $ipsecversion = $ipsecKey->get_prop( '$ipsecKey', 'ipsecversion' );
+    my $ipsecKey     = 'ipsec';
 
-    unless ( $ipsecversion eq '' || 'ikev2' ) {
-        $ipsecKey->set_prop( 'ipsecversion', 'ikev2' );
-    }
+    my $ipsecversion = $DB->get_prop( $ipsecKey , 'ipsecversion' );
+    $DB->get_prop_and_delete ( $ipsecKey, 'ipsecversion' ) if ( defined $ipsecversion );
+
+    my $keyexchange = $DB->get_prop( $ipsecKey, 'keyexchange' );
+    $DB->set_prop( $ipsecKey, 'keyexchange', 'ikev2' ) if ( ! defined $keyexchange );
 
     # Remove dpdaction=restart
-    my $dpdaction = $ipsecKey->get_prop( '$ipsecKey', 'dpdaction' );
-    $ipsecKey->delete_prop( '$ipsecKey', 'dpdaction' ) if ( defined $dpdaction );
+    my $dpdaction = $DB->get_prop( $ipsecKey, 'dpdaction' );
+
+    $DB->get_prop_and_delete( $ipsecKey, 'dpdaction' ) if ( defined $dpdaction );
 
     # remove keyringtries
-    my $keyringtries = $ipsecKey->get_prop( '$ipsecKey', 'keyringtries' );
-    $ipsecKey->delete_prop( '$ipsecKey', 'keyringtries' ) if ( defined $keyringtries );
+    my $keyringtries = $DB->get_prop( $ipsecKey, 'keyringtries' );
+    $DB->get_prop_and_delete( $ipsecKey, 'keyringtries' ) if ( defined $keyringtries );
 
     # remove IKE
-    my $ike = $ipsecKey->get_prop( '$ipsecKey', 'ike' );
-    $ipsecKey->delete_prop( '$ipsecKey', 'ike' ) if ( defined $ike );
-    
+    my $ike = $DB->get_prop( $ipsecKey, 'ike' );
+    $DB->get_prop_and_delete( $ipsecKey, 'ike' ) if ( defined $ike );
+
     # remove ESP
-    my $esp = $ipsecKey->get_prop( '$ipsecKey', 'esp' );
-    $ipsecKey->delete_prop( '$ipsecKey', 'esp' ) if ( defined $esp );
+    my $esp = $DB->get_prop( $ipsecKey, 'esp' );
+    $DB->get_prop_and_delete( $ipsecKey, 'esp' ) if ( defined $esp );
 
     # remove phase2
-    my $phase2 = $ipsecKey->get_prop( '$ipsecKey', 'phase2' );
-    $ipsecKey->delete_prop( '$ipsecKey', 'phase2' ) if ( defined $phase2 );
+    my $phase2 = $DB->get_prop( $ipsecKey, 'phase2' );
+    $DB->get_prop_and_delete( $ipsecKey, 'phase2' ) if ( defined $phase2 );
 
 }
