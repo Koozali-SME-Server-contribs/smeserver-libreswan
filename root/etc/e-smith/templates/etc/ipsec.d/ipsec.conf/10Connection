@@ -43,9 +43,14 @@
                     # my $certname = $ipsecDB->get_prop( "$ipsecprop", 'certname' ) || ''; ???? Is this required ?
                     if ( $security eq 'rsasig' ) {
                         $OUT .= "    authby=rsasig\n";
+                        # this is not the way to do it ; to remove ?
                         my $leftrsasig = $ipsecDB->get_prop( $ipsecprop, 'leftrsasig' )
                             || '';
-                        $OUT .= "    leftrsasigkey=$leftrsasig\n";
+                        $OUT .= "    leftrsasigkey=$leftrsasig\n" if $leftrsasig;
+                        #this is the way for left
+                        my $leftckaid = $ipsecDB->get_prop( $ipsecprop, 'leftckaid' )
+                            || '';
+                        $OUT .= "    leftckaid=$leftckaid\n";
                         my $rightrsasig = $ipsecDB->get_prop( $ipsecprop, 'rightrsasig' )
                             || '';
                         $OUT .= "    rightrsasigkey=$rightrsasig\n";
@@ -203,6 +208,21 @@
                     } else {
                         $OUT .= "    right=$right\n";
                     }
+
+                    # add PPKS to protect from harvest now decrypt later.
+                    my $ppks = $ipsecDB->get_prop( $ipsecprop, 'ppks' ) || "";
+                    if ($ppks) {
+                        my @ids;
+                        foreach my $entry ( split /;/, $ppks ) {
+                            my ( $id, $key ) = split /,/, $entry, 2;
+                            push @ids, $id if ( defined $id && $id ne '' && defined $key && $key ne '' );
+                        }
+                        if (@ids) {
+                            my $ppk_ids_list = join( ',', @ids );
+                            $OUT .= "    ppk=insist\n";
+                            $OUT .= "    ppk-ids=\"$ppk_ids_list\"\n";
+                        }
+                    }                    my $ppks = $ipsecDB->get_prop( $ipsecprop, 'ppks' ) || "";
 
                     if ( $security eq 'certs' ) {
                         my $rightid = ( $ipsecDB->get_prop( $ipsecprop, 'rightid' ) || '%fromcert' );
