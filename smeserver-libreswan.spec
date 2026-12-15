@@ -24,6 +24,7 @@ Libreswan is a free software implementation of the most widely supported and sta
 %changelog
 * Tue Dec 15 2026 Jean-Philippe Pialasse <tests@pialasse.com> 0.5-45.sme
 - add Server Manager 2 (smanager) panel using Mojolicious [SME: 13912]
+- remove phase2,as always esp [SME: 13916]
 - TODO 
   fix js for connection setting
   make dedicated event

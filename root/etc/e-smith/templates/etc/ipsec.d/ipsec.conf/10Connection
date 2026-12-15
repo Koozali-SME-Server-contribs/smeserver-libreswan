@@ -110,16 +110,6 @@
                         $OUT .= "    esp=$esp\n";
                     }
 
-                    # Sets the type of SA that will be produced. Valid options are: esp for encryption (the default),
-                    my $phase2
-                        = $ipsecDB->get_prop( $ipsecprop, 'phase2' )
-                        || $configDB->get_prop( $dbKey, 'phase2' )
-                        || 'esp';
-
-                    unless ( $esp eq '' ) {
-                        $OUT .= "    phase2=$esp\n";
-                    }
-
                     # mtu can only be set per connection
                     my $mtu = $ipsecDB->get_prop( $ipsecprop, 'mtu' )
                         || '';
