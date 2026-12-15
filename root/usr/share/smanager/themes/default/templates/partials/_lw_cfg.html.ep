@@ -1,0 +1,165 @@
+<div id='lw_cfg'>
+
+  <p><%= $c->lw_txt(l 'lw_DESC_CONFIG_PAGE') %><br></p>
+
+  %= form_for '/libreswan/config' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'CFG'
+
+    <p>
+      <span class=label>
+        %= l 'lw_STATUS'
+      </span><span class=data>
+            % my @status_options = selected_field([[ ( l 'DISABLED' ) => 'disabled' ], [ ( l 'ENABLED' ) => 'enabled' ]  ], $lw_datas->{service}{status});
+            %= select_field 'service_status' => @status_options, class => 'input'
+        <br><span class="description"><%= l 'lw_DESC_SERVICE_STATUS' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_DEBUG'
+      </span><span class=data>
+        % param 'debug' => $lw_datas->{service}{debug} unless param 'debug';
+        %= select_field 'debug' => [ 'none', 'all' ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_DEBUG' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_KEEPALIVE'
+      </span><span class=data>
+        % param 'keepalive' => $lw_datas->{service}{keepalive} unless param 'keepalive';
+        %= text_field 'keepalive', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_KEEPALIVE' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_DNSSEC'
+      </span><span class=data>
+        % param 'dnssec' => $lw_datas->{service}{dnssec} unless param 'dnssec';
+        %= select_field 'dnssec' => [ [ 'yes' => 'yes' ], [ 'no' => 'no' ] ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_DNSSEC' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_FORCEENCAPS'
+      </span><span class=data>
+        % param 'forceencaps' => $lw_datas->{service}{forceencaps} unless param 'forceencaps';
+        %= select_field 'forceencaps' => [ 'auto', 'no', 'yes' ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_FORCEENCAPS' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_SECURITY'
+      </span><span class=data>
+        % param 'security' => $lw_datas->{service}{security} unless param 'security';
+        %= select_field 'security' => $lw_datas->{security_opts}, class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_SECURITY' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_AUTO'
+      </span><span class=data>
+        % param 'auto' => $lw_datas->{service}{auto} unless param 'auto';
+        %= select_field 'auto' => [ 'add', 'route', 'start', 'ondemand' ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_AUTO' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_CONNECTIONTYPE'
+      </span><span class=data>
+        % param 'connectiontype' => $lw_datas->{service}{connectiontype} unless param 'connectiontype';
+        %= select_field 'connectiontype' => [ 'tunnel', 'transport' ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_CONNECTIONTYPE' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_LEFT'
+      </span><span class=data>
+        % param 'left' => $lw_datas->{service}{left} unless param 'left';
+        %= text_field 'left', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_LEFT' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PFS'
+      </span><span class=data>
+        % param 'pfs' => $lw_datas->{service}{pfs} unless param 'pfs';
+        %= select_field 'pfs' => [ [ 'yes' => 'yes' ], [ 'no' => 'no' ] ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_PFS' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_IKELIFETIME'
+      </span><span class=data>
+        % param 'ikelifetime' => $lw_datas->{service}{ikelifetime} unless param 'ikelifetime';
+        %= text_field 'ikelifetime', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_LIFETIME' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_SALIFETIME'
+      </span><span class=data>
+        % param 'salifetime' => $lw_datas->{service}{salifetime} unless param 'salifetime';
+        %= text_field 'salifetime', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_LIFETIME' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_DPDACTION'
+      </span><span class=data>
+        % param 'dpdaction' => $lw_datas->{service}{dpdaction} unless param 'dpdaction';
+        %= select_field 'dpdaction' => [ 'clear', 'hold', 'restart' ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_DPDACTION' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_DPDDELAY'
+      </span><span class=data>
+        % param 'dpddelay' => $lw_datas->{service}{dpddelay} unless param 'dpddelay';
+        %= text_field 'dpddelay', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_DPD' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_DPDTIMEOUT'
+      </span><span class=data>
+        % param 'dpdtimeout' => $lw_datas->{service}{dpdtimeout} unless param 'dpdtimeout';
+        %= text_field 'dpdtimeout', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_DPD' %></span>
+      </span>
+    </p>
+
+    %= submit_button l('SAVE'), class => 'action'
+  % end
+
+  %= form_for '/libreswan' => (method => 'GET') => begin
+    %= submit_button l('BACK'), class => 'action'
+  % end
+
+</div>

@@ -1,0 +1,135 @@
+<div id='lw_keys'>
+
+  <p><%= l 'lw_DESC_KEYS_PAGE' %><br></p>
+
+  % if ($lw_datas->{security} eq 'secret') {
+  <p><%= l 'lw_DESC_PSK_KEYS' %><br></p>
+
+  %= form_for '/libreswan/keys' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'KEY'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PSK'
+      </span><span class=data>
+        % param 'passwd' => $lw_datas->{passwd} unless param 'passwd';
+        %= text_field 'passwd', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_PSK' %></span>
+      </span>
+    </p>
+    %= submit_button l('SAVE'), class => 'action'
+  % end
+  % } elsif ($lw_datas->{security} eq 'rsasig') {
+  <p><%= $c->lw_txt(l 'lw_DESC_RSA_KEYS') %><br></p>
+
+  % if ($lw_datas->{generated}) {
+  <p><span class='lw-ok'><%= l 'lw_KEY_GENERATED' %></span><br></p>
+  % }
+
+  %= form_for '/libreswan/keys' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'KEY'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= $c->lw_txt(l 'lw_LABEL_LEFTRSA')
+      </span><span class=data>
+        %= text_area 'leftrsasig' => begin
+<%= param 'leftrsasig' ? param 'leftrsasig' : ($lw_datas->{generated} || $lw_datas->{leftrsasig}) %>
+        % end
+        <br><span class="description"><%= l 'lw_DESC_LEFTRSA' %></span>
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= $c->lw_txt(l 'lw_LABEL_RIGHTRSA')
+      </span><span class=data>
+        %= text_area 'rightrsasig' => begin
+<%= $lw_datas->{rightrsasig} %>
+        % end
+        <br><span class="description"><%= l 'lw_DESC_RIGHTRSA' %></span>
+      </span>
+    </p>
+    % unless ($lw_datas->{generated}) {
+    <p>
+      <span class=label>
+        %= l 'lw_GENERATE_KEY'
+      </span><span class=data>
+        %= check_box 'genrsa' => 1, id => 'genrsa'
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_GENERATE_KEY') %></span>
+      </span>
+    </p>
+    % }
+    %= submit_button l('SAVE'), class => 'action'
+  % end
+  % } else {
+  <p><%= $c->lw_txt(l 'lw_DESC_CERT_KEYS') %><br></p>
+
+  %= form_for '/libreswan/keys' => (method => 'POST', enctype => 'multipart/form-data') => begin
+    %= hidden_field 'trt' => 'KEY'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_LEFTCERT'
+      </span><span class=data>
+        % param 'leftcert' => $lw_datas->{leftcert} unless param 'leftcert';
+        %= text_field 'leftcert', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_LEFTCERT' %></span>
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_RIGHTCERT'
+      </span><span class=data>
+        % param 'rightcert' => $lw_datas->{rightcert} unless param 'rightcert';
+        %= text_field 'rightcert', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_RIGHTCERT' %></span>
+      </span>
+    </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_P12_FILE'
+      </span><span class=data>
+        %= file_field 'p12file';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_P12_FILE') %></span>
+      </span>
+    </p>
+    % if ($lw_datas->{has_p12}) {
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_P12_STORED'
+      </span><span class=data>
+        % my $dl = $c->url_for('/libreswan/p12')->query(CsrfDef => 'TOKEN', trt => 'P12', conn_name => $lw_datas->{conn_name});
+        <a href='<%= $dl %>'><%= l 'lw_DOWNLOAD_P12' %></a>
+      </span>
+    </p>
+    % }
+    %= submit_button l('SAVE'), class => 'action'
+  % end
+  % }
+
+  %= form_for '/libreswan' => (method => 'GET') => begin
+    %= submit_button l('BACK'), class => 'action'
+  % end
+
+</div>

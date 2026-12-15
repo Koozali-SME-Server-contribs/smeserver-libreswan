@@ -1,6 +1,6 @@
 %define name smeserver-libreswan
 %define version 0.5
-%define release 44
+%define release 45
 Summary: Plugin to enable IPSEC connections
 Name: %{name}
 Version: %{version}
@@ -22,6 +22,14 @@ AutoReqProv: no
 Libreswan is a free software implementation of the most widely supported and standardised VPN protocol based on ("IPsec") and the Internet Key Exchange ("IKE")
 
 %changelog
+* Tue Dec 15 2026 Jean-Philippe Pialasse <tests@pialasse.com> 0.5-45.sme
+- add Server Manager 2 (smanager) panel using Mojolicious [SME: 13912]
+- TODO 
+  fix js for connection setting
+  make dedicated event
+  reload shoudl only reload one connection
+  fix rsa generator, add psk one and fix the cert upload.
+   
 * Tue Jul 07 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-44.sme
 - Fix migrate scripts
 
@@ -271,6 +279,12 @@ rm -rf %{name}-%{version}
 if [[ ! -d /var/log/pluto ]]
 then
     mkdir /var/log/pluto
+fi
+
+if [[ ! -d /etc/ipsec.d/private ]]
+then
+    mkdir -p /etc/ipsec.d/private
+    chmod 0700 /etc/ipsec.d/private
 fi
 
 echo "see https://wiki.contribs.org/Libreswan"

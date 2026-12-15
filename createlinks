@@ -46,6 +46,8 @@ foreach my $event_link (qw (
 #services we need to restart
 safe_symlink("restart", "root/etc/e-smith/events/$event/services2adjust/ipsec");
 safe_symlink("adjust", "root/etc/e-smith/events/$event/services2adjust/masq");
+# for smeserver-manager
+safe_symlink("reload-or-restart", "root/etc/e-smith/events/$event/services2adjust/smanager");
 
 # Set up generic logfile timestamp renaming/symlinking
 

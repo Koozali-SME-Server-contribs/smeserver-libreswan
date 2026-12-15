@@ -1,0 +1,25 @@
+<div id='lw_list'>
+
+  <p><%= $c->lw_txt(l 'lw_DESC_MAIN_PAGE') %><br></p>
+
+  <p><b><%= l 'lw_LABEL_SERVICE' %></b>
+    <%== $lw_datas->{service}{running} ? "<span class='lw-ok'>" . l('lw_RUNNING') . "</span>"
+        : "<span class='lw-error'>" . l('lw_STOPPED') . "</span>" %>
+  </p>
+
+  %= form_for '/libreswan/config' => (method => 'GET') => begin
+    %= hidden_field 'trt' => 'CFG'
+    %= submit_button l('lw_CONFIGURE_SERVICE'), class => 'action'
+  % end
+
+  <p><b><%= l 'lw_LABEL_LINKS' %></b><br></p>
+
+  %= form_for '/libreswan/link' => (method => 'GET') => begin
+    %= hidden_field 'trt' => 'NCF'
+    %= hidden_field 'action' => 'create'
+    %= submit_button l('lw_ADD_LINK'), class => 'action'
+  % end
+
+  %= include 'partials/_lw_table', rows => $lw_datas->{links}
+
+</div>

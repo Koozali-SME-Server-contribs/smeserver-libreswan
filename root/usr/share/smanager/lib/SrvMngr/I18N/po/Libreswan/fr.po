@@ -1,0 +1,382 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: smeserver-libreswan\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "lw_FORM_TITLE"
+msgstr "Configuration IPsec Libreswan"
+
+msgid "lw_DESC_MAIN_PAGE"
+msgstr "Cette page vous permet de gérer le service IPsec Libreswan et ses tunnels site à site.<br>Commencez par configurer le service, puis ajoutez un lien par site distant."
+
+msgid "lw_LABEL_SERVICE"
+msgstr "Service IPsec"
+
+msgid "lw_RUNNING"
+msgstr "actif"
+
+msgid "lw_STOPPED"
+msgstr "arrêté"
+
+msgid "lw_CONFIGURE_SERVICE"
+msgstr "Configurer le service IPsec"
+
+msgid "lw_LABEL_LINKS"
+msgstr "Liste des tunnels"
+
+msgid "lw_ADD_LINK"
+msgstr "Ajouter un nouveau tunnel"
+
+msgid "lw_NO_LINK"
+msgstr "Aucun tunnel configuré pour le moment"
+
+msgid "lw_LINK_NAME"
+msgstr "Nom du tunnel"
+
+msgid "lw_UP"
+msgstr "ACTIF"
+
+msgid "lw_DOWN"
+msgstr "COUPÉ"
+
+msgid "lw_KEYS"
+msgstr "Clefs"
+
+msgid "lw_RELOAD"
+msgstr "Recharger"
+
+msgid "lw_DESC_RELOAD"
+msgstr "Ceci régénère les fichiers de configuration et recharge ce tunnel"
+
+msgid "lw_SUCCESS_RELOAD"
+msgstr "Tunnel rechargé :"
+
+msgid "lw_DESC_CONFIG_PAGE"
+msgstr "Cette page vous permet de configurer le service IPsec lui-même.<br>Le service ne fonctionne que si le serveur est en mode serveur et passerelle."
+
+msgid "lw_DESC_SERVICE_STATUS"
+msgstr "Activer ou désactiver le service IPsec dans son ensemble"
+
+msgid "lw_LABEL_DEBUG"
+msgstr "Niveau de débogage de Pluto"
+
+msgid "lw_DESC_DEBUG"
+msgstr "Laissez none sauf pour du débogage. Journal : /var/log/pluto/pluto.log"
+
+msgid "lw_LABEL_KEEPALIVE"
+msgstr "NAT keep-alive (secondes)"
+
+msgid "lw_DESC_KEEPALIVE"
+msgstr "Envoie des paquets keep-alive à travers la NAT, laissez vide pour désactiver"
+
+msgid "lw_LABEL_DNSSEC"
+msgstr "DNSSec"
+
+msgid "lw_DESC_DNSSEC"
+msgstr "Utilise DNSSec pour la résolution des passerelles IPsec (défaut : non)"
+
+msgid "lw_DESC_ADD_LINK_PAGE"
+msgstr "Cette page vous permet de créer un nouveau tunnel IPsec"
+
+msgid "lw_DESC_MODIFY_LINK_PAGE"
+msgstr "Cette page vous permet de modifier un tunnel IPsec"
+
+msgid "lw_DESC_LINK_NAME"
+msgstr "Entrez un nom court pour ce tunnel : lettres, chiffres, point, tiret et soulignement uniquement (20 caractères max)"
+
+msgid "lw_LABEL_COMMENT"
+msgstr "Description"
+
+msgid "lw_DESC_COMMENT"
+msgstr "Entrez une description pour ce tunnel"
+
+msgid "lw_DESC_LINK_STATUS"
+msgstr "Activer ou désactiver ce tunnel"
+
+msgid "lw_LABEL_AUTH"
+msgstr "Méthode d'authentification"
+
+msgid "lw_DESC_AUTH"
+msgstr "PSK : secret partagé, le plus simple à mettre en place.<br>RSA : clefs publiques RSA brutes, pas besoin de PKI.<br>Certificats (X.509) : nécessite une PKI et un bundle .p12, le plus sûr."
+
+msgid "lw_IKE_VERSION"
+msgstr "Version IKE"
+
+msgid "lw_DESC_IKE_VERSION"
+msgstr "IKEv2 est le défaut moderne, IKEv1 uniquement pour les anciens correspondants"
+
+msgid "lw_LABEL_AUTO"
+msgstr "Démarrage"
+
+msgid "lw_DESC_AUTO"
+msgstr "add : charge le tunnel et attend, start : charge et initie, ondemand : initie au premier trafic"
+
+msgid "lw_LABEL_IPTYPE"
+msgstr "Type d'adresses"
+
+msgid "lw_DESC_IPTYPE"
+msgstr "static : les deux côtés ont des adresses fixes<br>stattodyn : ce côté est statique, le correspondant est dynamique (right forcé à %any)<br>dyntostat : ce côté est dynamique, le correspondant est statique"
+
+msgid "lw_LABEL_RIGHT"
+msgstr "Passerelle distante (right)"
+
+msgid "lw_DESC_RIGHT"
+msgstr "Adresse IP ou nom d'hôte de la passerelle distante, ou %any"
+
+msgid "lw_LABEL_RIGHTSUBNET"
+msgstr "Réseau distant (rightsubnet)"
+
+msgid "lw_DESC_RIGHTSUBNET"
+msgstr "Réseau situé derrière le correspondant, au format x.x.x.x/nn ou x.x.x.x/y.y.y.y. Donnez l'adresse du RÉSEAU (192.168.0.0/24), pas une adresse d'hôte (192.168.0.1/24). Laissez vide pour un tunnel hôte à hôte"
+
+msgid "lw_LABEL_LEFTID"
+msgstr "ID local (leftid)"
+
+msgid "lw_DESC_LEFTID"
+msgstr "Identifiant local optionnel, utilisé avec PSK et certificats. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
+
+msgid "lw_LABEL_RIGHTID"
+msgstr "ID distant (rightid)"
+
+msgid "lw_DESC_RIGHTID"
+msgstr "Identifiant distant optionnel, utilisé avec PSK et certificats. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
+
+msgid "lw_LABEL_PFS"
+msgstr "Perfect Forward Secrecy (pfs)"
+
+msgid "lw_DESC_PFS"
+msgstr "Gardez PFS activé sauf si le correspondant ne sait pas le négocier"
+
+msgid "lw_LABEL_REAUTH"
+msgstr "Réauthentification (reauth)"
+
+msgid "lw_DESC_REAUTH"
+msgstr "Réauthentifie la connexion à chaque rekeying (IKEv2)"
+
+msgid "lw_DESC_KEYS_PAGE"
+msgstr "Cette page vous permet de configurer le matériel d'authentification de ce tunnel"
+
+msgid "lw_DESC_PSK_KEYS"
+msgstr "Ce tunnel utilise un secret partagé. Saisissez exactement le même PSK sur les deux correspondants. Les guillemets doubles ne sont pas autorisés."
+
+msgid "lw_LABEL_PSK"
+msgstr "Secret partagé (PSK)"
+
+msgid "lw_DESC_PSK"
+msgstr "Saisissez le secret partagé, au moins 20 caractères aléatoires recommandés"
+
+msgid "lw_DESC_RSA_KEYS"
+msgstr "Ce tunnel utilise des clefs publiques RSA brutes.<br>Collez votre clef publique (pubkey=...) dans le champ local et la clef publique du correspondant dans le champ distant,<br>ou cochez la génération ci-dessous pour créer une nouvelle paire locale."
+
+msgid "lw_KEY_GENERATED"
+msgstr "Une nouvelle paire RSA a été générée dans la base NSS. La clef publique est pré-remplie ci-dessous : vérifiez-la puis appuyez sur Enregistrer pour la conserver"
+
+msgid "lw_LABEL_LEFTRSA"
+msgstr "Clef publique RSA locale (leftrsasigkey)"
+
+msgid "lw_DESC_LEFTRSA"
+msgstr "Clef publique de ce serveur"
+
+msgid "lw_LABEL_RIGHTRSA"
+msgstr "Clef publique RSA distante (rightrsasigkey)"
+
+msgid "lw_DESC_RIGHTRSA"
+msgstr "Clef publique du correspondant distant"
+
+msgid "lw_GENERATE_KEY"
+msgstr "Générer une nouvelle clef"
+
+msgid "lw_DESC_GENERATE_KEY"
+msgstr "Cochez pour lancer ipsec rsasigkey 4096 : la paire de clefs est stockée dans la base NSS et la clef publique sera affichée ici (peut prendre quelques minutes)"
+
+msgid "lw_DESC_CERT_KEYS"
+msgstr "Ce tunnel utilise des certificats X.509 (PKI).<br>Saisissez les noms des certificats et téléversez le bundle PKCS#12 (.p12) contenant le certificat et sa clef privée.<br>Le bundle est stocké dans /etc/ipsec.d/private/&lt;tunnel&gt;.p12 et peut être retéléchargé à tout moment."
+
+msgid "lw_LABEL_LEFTCERT"
+msgstr "Certificat local (leftcert)"
+
+msgid "lw_DESC_LEFTCERT"
+msgstr "Nom du certificat local dans la base NSS"
+
+msgid "lw_LABEL_RIGHTCERT"
+msgstr "Certificat distant (rightcert)"
+
+msgid "lw_DESC_RIGHTCERT"
+msgstr "Nom optionnel du certificat distant"
+
+msgid "lw_LABEL_P12_FILE"
+msgstr "Bundle PKCS#12 (.p12)"
+
+msgid "lw_DESC_P12_FILE"
+msgstr "Téléversez le bundle .p12 exporté de votre PKI. Il remplace tout bundle précédemment stocké."
+
+msgid "lw_LABEL_P12_STORED"
+msgstr "Bundle stocké"
+
+msgid "lw_DOWNLOAD_P12"
+msgstr "Télécharger le .p12 stocké"
+
+msgid "lw_DESC_REMOVE_LINK"
+msgstr "Voulez-vous vraiment supprimer ce tunnel ? Le bundle .p12 stocké sera également supprimé."
+
+msgid "lw_PSK"
+msgstr "PSK (secret partagé)"
+
+msgid "lw_RSA"
+msgstr "Clefs RSA"
+
+msgid "lw_CERTS"
+msgstr "Certificats X.509 (PKI)"
+
+msgid "lw_AUTO_ADD"
+msgstr "add (attendre)"
+
+msgid "lw_AUTO_START"
+msgstr "start (initier)"
+
+msgid "lw_AUTO_ONDEMAND"
+msgstr "ondemand (au trafic)"
+
+msgid "lw_IPTYPE_STATIC"
+msgstr "Statique vers statique"
+
+msgid "lw_IPTYPE_STATTODYN"
+msgstr "Hôte statique, correspondant dynamique"
+
+msgid "lw_IPTYPE_DYNTOSTAT"
+msgstr "Dynamique, correspondant statique"
+
+msgid "lw_CANCELED"
+msgstr "Opération annulée"
+
+msgid "lw_ERROR_OCCURED"
+msgstr "Une erreur s'est produite, vérifiez /var/log/messages"
+
+msgid "lw_CONF_CONFLICT"
+msgstr "Un tunnel portant ce nom existe déjà"
+
+msgid "lw_L2TPD_RESERVED"
+msgstr "Ce nom est réservé au tunnel L2TPD"
+
+msgid "lw_INVALID_CHARS"
+msgstr "Caractères invalides dans le nom du tunnel : [_1]"
+
+msgid "lw_INVALID_STATUS"
+msgstr "Valeur d'état invalide"
+
+msgid "lw_INVALID_DEBUG"
+msgstr "Valeur de débogage invalide"
+
+msgid "lw_INVALID_KEEPALIVE"
+msgstr "Valeur keep-alive invalide, entrez un nombre de secondes ou laissez vide"
+
+msgid "lw_INVALID_DNSSEC"
+msgstr "Valeur DNSSec invalide"
+
+msgid "lw_INVALID_PSK"
+msgstr "Le PSK ne peut pas être vide et ne doit pas contenir de guillemets doubles"
+
+msgid "lw_INVALID_RSA"
+msgstr "Ceci ne ressemble pas à une clef publique RSA valide (pubkey=... ou base64 0s...)"
+
+msgid "lw_INVALID_CERTNAME"
+msgstr "Nom de certificat invalide"
+
+msgid "lw_NOT_A_P12"
+msgstr "Le fichier téléversé n'est pas un bundle .p12"
+
+msgid "lw_ERROR_OPENING_P12"
+msgstr "Impossible de stocker le bundle .p12"
+
+msgid "lw_NO_P12"
+msgstr "Aucun bundle .p12 stocké pour ce tunnel"
+
+msgid "lw_NOT_A_VALID_HOSTNAME_OR_IP"
+msgstr "Ceci n'est ni une adresse IP ni un nom d'hôte valide"
+
+msgid "lw_INVALID_NET"
+msgstr "Ceci n'est pas un réseau valide, format attendu : x.x.x.x/y.y.y.y"
+
+msgid "lw_STATUS"
+msgstr "État"
+
+msgid "lw_LABEL_FORCEENCAPS"
+msgstr "Encapsulation UDP forcée (encapsulation)"
+
+msgid "lw_DESC_FORCEENCAPS"
+msgstr "auto laisse libreswan décider, yes force ESP dans UDP (toujours en NAT), no l'interdit. Le réglage du service est la valeur par défaut des liens qui ne la définissent pas"
+
+msgid "lw_KEYGEN_FAILED"
+msgstr "La génération de la paire de clefs RSA a échoué : voyez /var/log/messages, assurez-vous que le service ipsec est démarré (la base NSS est alors ouverte) et réessayez"
+
+msgid "lw_FORCEENCAPS_DEFAULT"
+msgstr "Défaut du service"
+
+msgid "lw_LABEL_SECURITY"
+msgstr "Authentification par défaut (security)"
+
+msgid "lw_DESC_SECURITY"
+msgstr "Méthode d'authentification proposée par défaut à la création d'un tunnel"
+
+msgid "lw_LABEL_CONNECTIONTYPE"
+msgstr "Type de connexion (connectiontype)"
+
+msgid "lw_DESC_CONNECTIONTYPE"
+msgstr "tunnel pour réseau à réseau, transport pour hôte à hôte"
+
+msgid "lw_LABEL_LEFT"
+msgstr "Côté local (left)"
+
+msgid "lw_DESC_LEFT"
+msgstr "IP locale ou %defaultroute pour l'interface externe. À ne normalement pas modifier"
+
+msgid "lw_LABEL_IKELIFETIME"
+msgstr "Durée de vie des SA IKE (ikelifetime)"
+
+msgid "lw_LABEL_SALIFETIME"
+msgstr "Durée de vie des SA IPsec (salifetime)"
+
+msgid "lw_DESC_LIFETIME"
+msgstr "Durée de vie d'une SA avant renégociation, ex. 3600s, 8h ou 1d"
+
+msgid "lw_LABEL_DPDACTION"
+msgstr "Action Dead Peer Detection (dpdaction)"
+
+msgid "lw_DESC_DPDACTION"
+msgstr "Que faire quand le correspondant ne répond plus"
+
+msgid "lw_LABEL_DPDDELAY"
+msgstr "Délai DPD en secondes (dpddelay)"
+
+msgid "lw_LABEL_DPDTIMEOUT"
+msgstr "Timeout DPD en secondes (dpdtimeout)"
+
+msgid "lw_DESC_DPD"
+msgstr "Délai entre les sondes et timeout de la Dead Peer Detection"
+
+msgid "lw_INVALID_FORCEENCAPS"
+msgstr "Valeur d'encapsulation invalide, attendu auto, no ou yes"
+
+msgid "lw_INVALID_AUTO"
+msgstr "Valeur auto invalide, attendu add, route, start ou ondemand"
+
+msgid "lw_INVALID_CONNECTIONTYPE"
+msgstr "Type de connexion invalide, attendu tunnel ou transport"
+
+msgid "lw_INVALID_DPDACTION"
+msgstr "Action DPD invalide, attendu clear, hold ou restart"
+
+msgid "lw_INVALID_DPDTIME"
+msgstr "Les valeurs DPD doivent être des nombres de secondes"
+
+msgid "lw_INVALID_LIFETIME"
+msgstr "Les durées de vie doivent être des nombres avec suffixe optionnel s, m, h ou d"
+
+msgid "lw_INVALID_SECURITY"
+msgstr "Méthode d'authentification invalide, attendu secret, rsasig ou certs"
+
+msgid "lw_INVALID_PFS"
+msgstr "Valeur PFS invalide, attendu yes ou no"

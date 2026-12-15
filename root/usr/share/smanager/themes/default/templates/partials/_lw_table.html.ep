@@ -1,0 +1,48 @@
+% if ( scalar @$rows == 0 ) {
+    <b><%= l 'lw_NO_LINK' %></b><br>
+% } else {
+<table class="sme-border"><tbody>
+    <tr>
+      <th class='sme-border'>
+        %= l 'lw_LINK_NAME'
+      </th><th class='sme-border'>
+        %= l 'lw_STATUS'
+      </th><th class='sme-border'>
+        %= l 'lw_LABEL_AUTH'
+      </th><th class='sme-border'>
+        %= l 'lw_IKE_VERSION'
+      </th><th class='sme-border'>
+        %= l 'lw_LABEL_RIGHT'
+      </th><th class='sme-border'>
+        %= l 'lw_LABEL_RIGHTSUBNET'
+      </th><th class='sme-border'>
+        %= l 'lw_LINK'
+      </th><th class='sme-border' colspan='4'>
+        %= l 'ACTION'
+      </th>
+    </tr>
+    % foreach my $row (@$rows) {
+      <tr>
+        %= t td => (class => 'sme-border') => $row->{key}
+        %= t td => (class => 'sme-border') => $row->{status}
+        %= t td => (class => 'sme-border') => $row->{security}
+        %= t td => (class => 'sme-border') => $row->{ipsecversion}
+        %= t td => (class => 'sme-border') => $row->{right}
+        %= t td => (class => 'sme-border') => $row->{rightsubnet}
+        <td class='sme-border'><%== $row->{link} eq 'up' ? "<span class='lw-ok'>" . l('lw_UP') . "</span>" : ($row->{link} eq 'down' ? "<span class='lw-error'>" . l('lw_DOWN') . "</span>" : ' ') %></td>
+        % my $keys =
+        % $c->url_for('/libreswan/keys')->query(CsrfDef => 'TOKEN', trt => 'KEY', conn_name => $row->{key});
+        <td class='sme-border'><a href='<%= $keys %>'><%= l 'lw_KEYS' %></a></td>
+        % my $modify =
+        % $c->url_for('/libreswan/link')->query(CsrfDef => 'TOKEN', trt => 'NCF', action => 'modify', conn_name => $row->{key});
+        <td class='sme-border'><a href='<%= $modify %>'><%= l 'MODIFY' %></a></td>
+        % my $reload =
+        % $c->url_for('/libreswan/reload')->query(CsrfDef => 'TOKEN', trt => 'RLD', conn_name => $row->{key});
+        <td class='sme-border'><a href='<%= $reload %>'><%= l 'lw_RELOAD' %></a></td>
+        % my $remove =
+        % $c->url_for('/libreswan/remove')->query(CsrfDef => 'TOKEN', trt => 'REM', conn_name => $row->{key});
+        <td class='sme-border'><a href='<%= $remove %>'><%= l 'REMOVE' %></a></td>
+      </tr>
+    % }
+</tbody></table>
+% }

@@ -1,0 +1,25 @@
+/*
+ * libreswan panel specific styles.
+ * Linked explicitly by templates/libreswan.html.ep (the per-controller
+ * auto-link only exists in recent smanager layouts).
+ */
+
+.lw-error {
+	color: red;
+	padding: 2px;
+	font-weight: bold;
+}
+
+.lw-ok {
+	color: green;
+	padding: 2px;
+	font-weight: bold;
+}
+
+span.data  textarea {
+    width: 597px;
+    height: 180px;
+}
+span.data  input {
+    width: 597px;
+}

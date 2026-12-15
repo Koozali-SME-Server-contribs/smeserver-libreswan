@@ -1,0 +1,174 @@
+<div id='lw_link'>
+
+  % if ($lw_datas->{action} eq 'modify') {
+  <p><%= l 'lw_DESC_MODIFY_LINK_PAGE' %><br></p>
+  % } else {
+  <p><%= l 'lw_DESC_ADD_LINK_PAGE' %><br></p>
+  % }
+
+  %= form_for '/libreswan/link' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'NCF'
+    %= hidden_field 'action' => $lw_datas->{action}
+
+    % if ($lw_datas->{action} eq 'modify') {
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+        %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+      </span>
+    </p>
+    % } else {
+    <p><%= l 'lw_DESC_LINK_NAME' %><br></p>
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        % param 'conn_name' => $lw_datas->{conn_name} unless param 'conn_name';
+        %= text_field 'conn_name', class => 'input';
+      </span>
+    </p>
+    % }
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_COMMENT'
+      </span><span class=data>
+        % param 'comment' => $lw_datas->{comment} unless param 'comment';
+        %= text_field 'comment', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_COMMENT' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_STATUS'
+      </span><span class=data>
+            % my @status_options = selected_field([[ ( l 'DISABLED' ) => 'disabled' ], [ ( l 'ENABLED' ) => 'enabled' ]  ], $lw_datas->{status});
+            %= select_field 'link_status' => @status_options, class => 'input'
+        <br><span class="description"><%= l 'lw_DESC_LINK_STATUS' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_AUTH'
+      </span><span class=data>
+        % param 'security' => $lw_datas->{security} unless param 'security';
+        %= select_field 'security' => $lw_datas->{security_opts}, class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_AUTH') %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_IKE_VERSION'
+      </span><span class=data>
+        % param 'ipsecversion' => $lw_datas->{ipsecversion} unless param 'ipsecversion';
+        %= select_field 'ipsecversion' => $lw_datas->{ikever_opts}, class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_IKE_VERSION' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_AUTO'
+      </span><span class=data>
+        % param 'auto' => $lw_datas->{auto} unless param 'auto';
+        %= select_field 'auto' => $lw_datas->{auto_opts}, class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_AUTO' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_IPTYPE'
+      </span><span class=data>
+        % param 'iptype' => $lw_datas->{iptype} unless param 'iptype';
+        %= select_field 'iptype' => $lw_datas->{iptype_opts}, class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_IPTYPE') %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_RIGHT'
+      </span><span class=data>
+        % param 'right' => $lw_datas->{right} unless param 'right';
+        %= text_field 'right', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_RIGHT' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_RIGHTSUBNET'
+      </span><span class=data>
+        % param 'rightsubnet' => $lw_datas->{rightsubnet} unless param 'rightsubnet';
+        %= text_field 'rightsubnet', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_RIGHTSUBNET' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_LEFTID'
+      </span><span class=data>
+        % param 'leftid' => $lw_datas->{leftid} unless param 'leftid';
+        %= text_field 'leftid', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_LEFTID' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_RIGHTID'
+      </span><span class=data>
+        % param 'rightid' => $lw_datas->{rightid} unless param 'rightid';
+        %= text_field 'rightid', class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_RIGHTID' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PFS'
+      </span><span class=data>
+        % param 'pfs' => $lw_datas->{pfs} unless param 'pfs';
+        %= select_field 'pfs' => [ [ 'yes' => 'yes' ], [ 'no' => 'no' ] ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_PFS' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_REAUTH'
+      </span><span class=data>
+        % param 'reauth' => $lw_datas->{reauth} unless param 'reauth';
+        %= select_field 'reauth' => [ [ 'no' => 'no' ], [ 'yes' => 'yes' ] ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_REAUTH' %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_FORCEENCAPS'
+      </span><span class=data>
+        % param 'forceencaps' => $lw_datas->{forceencaps} unless param 'forceencaps';
+        % my $fe_default = l('lw_FORCEENCAPS_DEFAULT') . ' (' . $lw_datas->{service_forceencaps} . ')';
+        %= select_field 'forceencaps' => [ [ $fe_default => '' ], [ 'auto' => 'auto' ], [ 'no' => 'no' ], [ 'yes' => 'yes' ] ], class => 'input';
+        <br><span class="description"><%= l 'lw_DESC_FORCEENCAPS' %></span>
+      </span>
+    </p>
+
+    %= submit_button l('NEXT'), class => 'action'
+  % end
+
+  %= form_for '/libreswan' => (method => 'GET') => begin
+    %= submit_button l('BACK'), class => 'action'
+  % end
+
+</div>
+%# adjust auto / right / encapsulation when a dynamic address type is chosen
+%= javascript '/js/libreswan.js'

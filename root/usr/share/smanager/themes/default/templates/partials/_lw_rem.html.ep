@@ -1,0 +1,29 @@
+<div id='lw_rem'>
+
+  <p><b><%= $c->lw_txt(l 'lw_DESC_REMOVE_LINK') %></b><br></p>
+
+  %= form_for '/libreswan/remove' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'REM'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'COMMENT'
+      </span><span class=data>
+        %= $lw_datas->{comment}
+      </span>
+    </p>
+
+    %= submit_button l('CANCEL'), name => 'cancel', class => 'action'
+    %= submit_button l('REMOVE'), name => 'remove', class => 'action'
+  % end
+
+</div>

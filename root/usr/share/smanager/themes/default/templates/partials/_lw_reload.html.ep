@@ -1,0 +1,21 @@
+<div id='lw_reload'>
+
+  <p><b><%= $c->lw_txt(l 'lw_DESC_RELOAD') %></b><br></p>
+
+  %= form_for '/libreswan/reload' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'RLD'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+
+    <p>
+      <span class=label>
+        %= l 'lw_LINK_NAME'
+      </span><span class=data>
+        %= $lw_datas->{conn_name}
+      </span>
+    </p>
+
+    %= submit_button l('CANCEL'), name => 'cancel', class => 'action'
+    %= submit_button l('lw_RELOAD'), name => 'reload', class => 'action'
+  % end
+
+</div>

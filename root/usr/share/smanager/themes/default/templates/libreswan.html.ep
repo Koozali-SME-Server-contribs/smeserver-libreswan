@@ -1,0 +1,34 @@
+% layout 'default', title => "Sme server 2 - libreswan";
+
+%# panel specific css (external file, CSP compliant), wired into the head
+% content_for 'head_contrib' => begin
+    %= stylesheet '/css/libreswan.css'
+% end
+
+% content_for 'module' => begin
+<div id='module' class='module libreswan-panel'>
+
+    % if ( stash 'error' ) {
+	<br><div class=sme-error>
+	%= $c->render_to_string(inline => stash 'error')
+	</div>
+    %}
+
+    <h1><%= $title%></h1>
+
+    % if ($lw_datas->{trt} eq 'CFG') {
+	%= include 'partials/_lw_cfg'
+    %} elsif ($lw_datas->{trt} eq 'NCF') {
+	%= include 'partials/_lw_link'
+    %} elsif ($lw_datas->{trt} eq 'KEY') {
+	%= include 'partials/_lw_keys'
+    %} elsif ($lw_datas->{trt} eq 'REM') {
+	%= include 'partials/_lw_rem'
+    %} elsif ($lw_datas->{trt} eq 'RLD') {
+	%= include 'partials/_lw_reload'
+    %} else {
+	%= include 'partials/_lw_list'
+    %}
+
+</div>
+%end
