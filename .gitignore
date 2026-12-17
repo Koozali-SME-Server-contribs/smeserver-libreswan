@@ -5,3 +5,5 @@
 *.xz
 *.code-workspace
 *.patch
+*.rej
+*.orig

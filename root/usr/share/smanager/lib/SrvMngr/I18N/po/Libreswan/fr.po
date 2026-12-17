@@ -136,13 +136,13 @@ msgid "lw_LABEL_LEFTID"
 msgstr "ID local (leftid)"
 
 msgid "lw_DESC_LEFTID"
-msgstr "Identifiant local optionnel, utilisé avec PSK et certificats. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
+msgstr "Obligatoire et unique dans toutes les connexions. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
 
 msgid "lw_LABEL_RIGHTID"
 msgstr "ID distant (rightid)"
 
 msgid "lw_DESC_RIGHTID"
-msgstr "Identifiant distant optionnel, utilisé avec PSK et certificats. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
+msgstr "Obligatoire et unique dans toutes les connexions. Il DOIT commencer par @ (ex. @koozali), sinon libreswan le cherche comme un nom DNS à résoudre"
 
 msgid "lw_LABEL_PFS"
 msgstr "Perfect Forward Secrecy (pfs)"
@@ -166,31 +166,16 @@ msgid "lw_LABEL_PSK"
 msgstr "Secret partagé (PSK)"
 
 msgid "lw_DESC_PSK"
-msgstr "Saisissez le secret partagé, au moins 20 caractères aléatoires recommandés"
+msgstr "Secret partagé, généré automatiquement à la création de la connexion. Il doit être identique des deux côtés ; utilisez Regénérer pour en créer un nouveau"
 
 msgid "lw_DESC_RSA_KEYS"
-msgstr "Ce tunnel utilise des clefs publiques RSA brutes.<br>Collez votre clef publique (pubkey=...) dans le champ local et la clef publique du correspondant dans le champ distant,<br>ou cochez la génération ci-dessous pour créer une nouvelle paire locale."
-
-msgid "lw_KEY_GENERATED"
-msgstr "Une nouvelle paire RSA a été générée dans la base NSS. La clef publique est pré-remplie ci-dessous : vérifiez-la puis appuyez sur Enregistrer pour la conserver"
-
-msgid "lw_LABEL_LEFTRSA"
-msgstr "Clef publique RSA locale (leftrsasigkey)"
-
-msgid "lw_DESC_LEFTRSA"
-msgstr "Clef publique de ce serveur"
+msgstr "Ce tunnel utilise des clefs publiques RSA brutes.<br>Choisissez la clef locale dans la liste (base NSS libreswan) et collez la clef publique du correspondant dans le champ distant."
 
 msgid "lw_LABEL_RIGHTRSA"
 msgstr "Clef publique RSA distante (rightrsasigkey)"
 
 msgid "lw_DESC_RIGHTRSA"
 msgstr "Clef publique du correspondant distant"
-
-msgid "lw_GENERATE_KEY"
-msgstr "Générer une nouvelle clef"
-
-msgid "lw_DESC_GENERATE_KEY"
-msgstr "Cochez pour lancer ipsec rsasigkey 4096 : la paire de clefs est stockée dans la base NSS et la clef publique sera affichée ici (peut prendre quelques minutes)"
 
 msgid "lw_DESC_CERT_KEYS"
 msgstr "Ce tunnel utilise des certificats X.509 (PKI).<br>Saisissez les noms des certificats et téléversez le bundle PKCS#12 (.p12) contenant le certificat et sa clef privée.<br>Le bundle est stocké dans /etc/ipsec.d/private/&lt;tunnel&gt;.p12 et peut être retéléchargé à tout moment."
@@ -309,9 +294,6 @@ msgstr "Encapsulation UDP forcée (encapsulation)"
 msgid "lw_DESC_FORCEENCAPS"
 msgstr "auto laisse libreswan décider, yes force ESP dans UDP (toujours en NAT), no l'interdit. Le réglage du service est la valeur par défaut des liens qui ne la définissent pas"
 
-msgid "lw_KEYGEN_FAILED"
-msgstr "La génération de la paire de clefs RSA a échoué : voyez /var/log/messages, assurez-vous que le service ipsec est démarré (la base NSS est alors ouverte) et réessayez"
-
 msgid "lw_FORCEENCAPS_DEFAULT"
 msgstr "Défaut du service"
 
@@ -342,12 +324,6 @@ msgstr "Durée de vie des SA IPsec (salifetime)"
 msgid "lw_DESC_LIFETIME"
 msgstr "Durée de vie d'une SA avant renégociation, ex. 3600s, 8h ou 1d"
 
-msgid "lw_LABEL_DPDACTION"
-msgstr "Action Dead Peer Detection (dpdaction)"
-
-msgid "lw_DESC_DPDACTION"
-msgstr "Que faire quand le correspondant ne répond plus"
-
 msgid "lw_LABEL_DPDDELAY"
 msgstr "Délai DPD en secondes (dpddelay)"
 
@@ -366,9 +342,6 @@ msgstr "Valeur auto invalide, attendu add, route, start ou ondemand"
 msgid "lw_INVALID_CONNECTIONTYPE"
 msgstr "Type de connexion invalide, attendu tunnel ou transport"
 
-msgid "lw_INVALID_DPDACTION"
-msgstr "Action DPD invalide, attendu clear, hold ou restart"
-
 msgid "lw_INVALID_DPDTIME"
 msgstr "Les valeurs DPD doivent être des nombres de secondes"
 
@@ -380,3 +353,86 @@ msgstr "Méthode d'authentification invalide, attendu secret, rsasig ou certs"
 
 msgid "lw_INVALID_PFS"
 msgstr "Valeur PFS invalide, attendu yes ou no"
+
+msgid "lw_LABEL_LEFTCKAID"
+msgstr "Clef locale (leftckaid)"
+
+msgid "lw_DESC_LEFTCKAID"
+msgstr "Clef publique locale, choisie par CKAID dans la base NSS libreswan (/var/lib/ipsec/nss). Seules les clefs libres ou déjà associées à cette connexion sont listées ; une clef libre est toujours proposée, même pour remplacer une clef corrompue. L'association est enregistrée dans la propriété leftckaid"
+
+msgid "lw_LABEL_RSAKEYS"
+msgstr "Clefs RSA de la base NSS"
+
+msgid "lw_NO_RSAKEY"
+msgstr "Aucune clef RSA dans la base NSS"
+
+msgid "lw_KEY_CKAID"
+msgstr "Clef (CKAID)"
+
+msgid "lw_KEY_OWNER"
+msgstr "Associée à"
+
+msgid "lw_KEY_FREE"
+msgstr "non associée"
+
+msgid "lw_DELETE_KEY"
+msgstr "Supprimer"
+
+msgid "lw_KEY_DELETED"
+msgstr "Clef supprimée de la base NSS"
+
+msgid "lw_KEY_STILL_USED"
+msgstr "Impossible de supprimer une clef associée à une connexion"
+
+msgid "lw_KEY_DELETE_FAILED"
+msgstr "La suppression de la clef a échoué"
+
+msgid "lw_KEY_CREATE_FAILED"
+msgstr "La création d'une nouvelle clef RSA dans la base NSS a échoué : vérifiez le service ipsec et /var/log/messages"
+
+msgid "lw_REGEN_PSK"
+msgstr "Regénérer le PSK"
+
+msgid "lw_DESC_REGEN_PSK"
+msgstr "Génère un nouveau secret aléatoire (openssl rand -hex 32) et l'enregistre : il doit ensuite être identique des deux côtés"
+
+msgid "lw_PSK_REGENERATED"
+msgstr "Nouveau PSK généré et enregistré"
+
+msgid "lw_REGEN_PPK"
+msgstr "Regénérer les PPK"
+
+msgid "lw_DESC_REGEN_PPK"
+msgstr "Génère deux nouvelles PPK aléatoires (openssl rand -hex 32) et les enregistre : elles doivent être identiques des deux côtés, et changées des deux côtés si elles ont pu être compromises"
+
+msgid "lw_PPK_REGENERATED"
+msgstr "Nouvelles PPK générées et enregistrées"
+
+msgid "lw_LABEL_PPK1"
+msgstr "PPK 1 (key1)"
+
+msgid "lw_LABEL_PPK2"
+msgstr "PPK 2 (key2)"
+
+msgid "lw_DESC_PPK"
+msgstr "Clef pré-partagée post-quantique (PPK, IKEv2), générée automatiquement pour une nouvelle connexion. Elle doit être identique des deux côtés si renseignée, mais peut être vide. Il est conseillé d'en mettre une pour se protéger du « Harvest now, decrypt later », et de la changer des deux côtés si elle a pu être compromise"
+
+msgid "lw_DESC_PPK2"
+msgstr "Deuxième PPK optionnelle (vide = pas de PPK 2)"
+
+msgid "lw_INVALID_PPK"
+msgstr "Les PPK doivent contenir au moins 8 caractères (lettres, chiffres, +, =, /)"
+
+msgid "lw_ID_REQUIRED"
+msgstr "Les identifiants (leftid et rightid) sont obligatoires"
+
+msgid "lw_ID_AT"
+msgstr "Les identifiants doivent commencer par @ (ex. @koozali)"
+
+msgid "lw_ID_NOT_UNIQUE"
+msgstr "Cet identifiant est déjà utilisé par une autre connexion"
+
+msgid "lw_CKAID_REQUIRED"
+msgstr "Choisissez une clef locale (leftckaid)"
+msgid "lw_LINK"
+msgstr "État du lien"

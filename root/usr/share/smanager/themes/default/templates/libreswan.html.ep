@@ -8,10 +8,13 @@
 % content_for 'module' => begin
 <div id='module' class='module libreswan-panel'>
 
-    % if ( stash 'error' ) {
+    % if ( stash 'error' || $c->flash('error') ) {
 	<br><div class=sme-error>
-	%= $c->render_to_string(inline => stash 'error')
+	%= $c->render_to_string(inline => stash 'error' || $c->flash('error'))
 	</div>
+    %}
+    % if ( $c->flash('success') ) {
+	<br><div class='lw-ok'><%= $c->flash('success') %></div>
     %}
 
     <h1><%= $title%></h1>

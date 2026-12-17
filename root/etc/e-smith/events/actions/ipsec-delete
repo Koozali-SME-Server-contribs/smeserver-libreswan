@@ -1,0 +1,18 @@
+#!/bin/bash
+
+EVENT="$1"
+CONN="$2"
+
+# 1. Strict validation of the connection name
+if [[ ! "$CONN" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    logger -t ipsec-delete "Error: invalid or missing connection name ('$CONN')"
+    exit 1
+fi
+
+# 2. Tear down active SAs and remove the connection definition from pluto memory
+/usr/sbin/ipsec down "$CONN" >/dev/null 2>&1
+/usr/sbin/ipsec delete "$CONN" >/dev/null 2>&1
+
+logger -t ipsec-delete "Info: connection '$CONN' torn down and deleted from pluto"
+exit 0
+

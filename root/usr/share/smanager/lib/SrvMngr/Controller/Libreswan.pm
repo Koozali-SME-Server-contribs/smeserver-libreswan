@@ -17,6 +17,7 @@ package SrvMngr::Controller::Libreswan;
 # name : libreswanremsub,    method : post, url : /libreswan/remove,     ctlact : libreswan#do_action
 # name : libreswanrel,       method : get,  url : /libreswan/reload,     ctlact : libreswan#do_display
 # name : libreswanrelsub,    method : post, url : /libreswan/reload,     ctlact : libreswan#do_action
+# name : libreswandelkeysub, method : post, url : /libreswan/delkey,     ctlact : libreswan#do_delkey
 #
 # routes : end
 #-----------------------------------------------------------------------------
@@ -34,8 +35,12 @@ package SrvMngr::Controller::Libreswan;
 #
 # Authentication material:
 #   PSK   : passwd property, rendered in /etc/ipsec.d/ipsec.secrets
-#   RSA   : leftrsasig / rightrsasig properties (public keys, pasted or
-#           generated with /usr/sbin/ipsec rsasigkey)
+#           (auto generated at connection creation, regenerable from the
+#           keys page)
+#   PPK   : ppks property 'key1,V1;key2,V2' (post-quantum preshared keys,
+#           generated with openssl, may be empty, must match on both sides)
+#   RSA   : leftckaid property (CKAID of the local key in the NSS DB,
+#           /var/lib/ipsec/nss) and rightrsasig (peer public key, pasted)
 #   X.509 : PKCS#12 (.p12) bundle uploaded by the admin, stored as
 #           /etc/ipsec.d/private/<conn>.p12 (0600) and downloadable back
 #           from this panel; leftcert holds the certificate nickname
@@ -59,7 +64,7 @@ my $ndb;
 
 our $p12dir = '/etc/ipsec.d/private';
 
-our $event = 'smeserver-libreswan-update';
+our $nssdir = '/var/lib/ipsec/nss';
 
 #=============================================================
 # main : list page
@@ -76,6 +81,7 @@ sub main {
     $lw_datas{'trt'}      = 'LST';
     $lw_datas{'service'}  = get_service_datas($c);
     $lw_datas{'links'}    = get_link_rows($c);
+    $lw_datas{'rsakeys'}  = get_rsakey_rows($c);
     $c->stash(title => $title, lw_datas => \%lw_datas);
     $c->render(template => 'libreswan');
 } ## end sub main
@@ -130,6 +136,7 @@ sub do_display {
                 $lw_datas{'pfs'}         = $rec->prop('pfs')         || 'yes';
                 $lw_datas{'reauth'}      = $rec->prop('reauth')      || '';
                 $lw_datas{'forceencaps'} = $rec->prop('forceencaps') || '';
+                ($lw_datas{'ppk1'}, $lw_datas{'ppk2'}) = parse_ppks($rec->prop('ppks'));
             } ## end if ($rec)
         } ## end if (($lw_datas{'action'} eq 'modify') && $lw_datas{'conn_name'})
         else {
@@ -146,6 +153,10 @@ sub do_display {
             $lw_datas{'pfs'}          = 'yes';
             $lw_datas{'reauth'}       = '';
             $lw_datas{'forceencaps'}  = '';
+            # PPKs come prefilled for a new connection; the admin may
+            # clear them or replace them with the peer values
+            $lw_datas{'ppk1'} = gen_random();
+            $lw_datas{'ppk2'} = gen_random();
         } ## end else [ if (($lw_datas{'action'} eq 'modify') && $lw_datas{'conn_name'})]
     } ## end if ($trt eq 'NCF')
 
@@ -153,14 +164,20 @@ sub do_display {
         $lw_datas{'conn_name'} = $c->flash('conn_name') || $c->param('conn_name') || '';
         my $rec = $idb->get($lw_datas{'conn_name'});
         $lw_datas{'security'}   = ($rec && $rec->prop('security'))   || 'secret';
+        $lw_datas{'ipsecversion'} = ($rec && $rec->prop('ipsecversion'))
+            || $cdb->get_prop('ipsec', 'ipsecversion') || 'ikev2';
         $lw_datas{'passwd'}     = ($rec && $rec->prop('passwd'))     || '';
-        $lw_datas{'leftrsasig'} = ($rec && $rec->prop('leftrsasig')) || '';
+        $lw_datas{'leftckaid'}  = ($rec && $rec->prop('leftckaid'))  || '';
         $lw_datas{'rightrsasig'} = ($rec && $rec->prop('rightrsasig')) || '';
         $lw_datas{'leftcert'}   = ($rec && $rec->prop('leftcert'))   || '';
         $lw_datas{'rightcert'}  = ($rec && $rec->prop('rightcert'))  || '';
         $lw_datas{'has_p12'}    = (-f "$p12dir/$lw_datas{'conn_name'}.p12") ? 1 : 0;
-        # a freshly generated key lands here through the genrsa checkbox
-        $lw_datas{'generated'}  = $c->flash('generated') || '';
+        # rsasig: local keys are chosen by CKAID in the NSS database
+        if ($lw_datas{'security'} eq 'rsasig') {
+            my ($opts, $err) = usable_ckaid_opts($c, $lw_datas{'conn_name'});
+            $lw_datas{'ckaid_opts'} = $opts;
+            $c->stash(error => $c->l($err)) if $err;
+        } ## end if ($lw_datas{'security'} eq 'rsasig')
     } ## end if ($trt eq 'KEY')
 
     if ($trt eq 'REM') {
@@ -233,22 +250,26 @@ sub do_action {
             $c->flash(error => $c->l('lw_CANCELED'));
             return $c->redirect_to('/libreswan');
         } ## end if ($c->param('cancel'))
-        # rsasig connections: a checked box asks for a fresh key pair,
-        # generated in the NSS database; the public key comes back
-        # prefilled on the keys page for review before saving
-        if ($c->param('genrsa')) {
+        # regeneration buttons: a fresh PSK, or fresh PPKs; both are
+        # stored right away so the keys page shows the new values
+        if ($c->param('regenpsk') || $c->param('regenppk')) {
             my $conn = $c->param('conn_name') || '';
-            my $key  = gen_rsakey($c);
-            if ($key) {
-                $c->flash(generated => $key);
-            } ## end if ($key)
+            my $rec  = $idb->get($conn);
+            if (!$rec) {
+                $c->flash(error => $c->l('lw_ERROR_OCCURED'));
+            } ## end if (!$rec)
+            elsif ($c->param('regenpsk')) {
+                $rec->set_prop('passwd', gen_random());
+                $c->flash(success => $c->l('lw_PSK_REGENERATED'));
+            } ## end elsif ($c->param('regenpsk'))
             else {
-                $c->flash(error => $c->l('lw_KEYGEN_FAILED'));
-            } ## end else [ if ($key) ]
+                $rec->set_prop('ppks', "key1," . gen_random() . ';key2,' . gen_random());
+                $c->flash(success => $c->l('lw_PPK_REGENERATED'));
+            } ## end else [ if (!$rec) ]
             $c->flash(trt => 'KEY');
             $c->flash(conn_name => $conn);
             return $c->redirect_to('/libreswan/keys');
-        } ## end if ($c->param('genrsa'))
+        } ## end if ($c->param('regenpsk') || $c->param('regenppk'))
         $res = write_keys($c);
         $result .= $res unless $res eq 'OK';
         if (!$result) {
@@ -344,7 +365,6 @@ sub get_service_datas {
     $service{'forceencaps'} = ($rec && $rec->prop('forceencaps')) || 'no';
     $service{'auto'}       = ($rec && $rec->prop('auto'))             || 'start';
     $service{'connectiontype'} = ($rec && $rec->prop('connectiontype')) || 'tunnel';
-    $service{'dpdaction'}  = ($rec && $rec->prop('dpdaction'))   || 'restart';
     $service{'dpddelay'}   = ($rec && $rec->prop('dpddelay'))    || '0';
     $service{'dpdtimeout'} = ($rec && $rec->prop('dpdtimeout'))  || '30';
     $service{'ikelifetime'} = ($rec && $rec->prop('ikelifetime')) || '8h';
@@ -365,9 +385,8 @@ sub write_service {
     my $forceencaps = $c->param('forceencaps') || 'auto';
     my $auto     = $c->param('auto') || 'start';
     my $connectiontype = $c->param('connectiontype') || 'tunnel';
-    my $dpdaction = $c->param('dpdaction') || 'restart';
-    my $dpddelay = $c->param('dpddelay') || '30';
-    my $dpdtimeout = $c->param('dpdtimeout') || '10';
+    my $dpddelay = $c->param('dpddelay') || '0';
+    my $dpdtimeout = $c->param('dpdtimeout') || '30';
     my $ikelifetime = $c->param('ikelifetime') || '3600s';
     my $salifetime = $c->param('salifetime') || '28800s';
     my $left     = $c->param('left') || '%defaultroute';
@@ -384,8 +403,6 @@ sub write_service {
         unless ($auto eq 'add' || $auto eq 'route' || $auto eq 'start' || $auto eq 'ondemand');
     return $c->l('lw_INVALID_CONNECTIONTYPE')
         unless ($connectiontype eq 'tunnel' || $connectiontype eq 'transport');
-    return $c->l('lw_INVALID_DPDACTION')
-        unless ($dpdaction eq 'clear' || $dpdaction eq 'hold' || $dpdaction eq 'restart');
     return $c->l('lw_INVALID_DPDTIME') unless ($dpddelay =~ /^\d+$/ && $dpdtimeout =~ /^\d+$/);
     return $c->l('lw_INVALID_LIFETIME')
         unless ($ikelifetime =~ /^\d+[smhd]?$/ && $salifetime =~ /^\d+[smhd]?$/);
@@ -407,7 +424,6 @@ sub write_service {
     set_or_default('forceencaps',    $forceencaps,   'no');
     set_or_default('auto',           $auto,          'start');
     set_or_default('connectiontype', $connectiontype, 'tunnel');
-    set_or_default('dpdaction',      $dpdaction,     'restart');
     set_or_default('dpddelay',       $dpddelay,      '0');
     set_or_default('dpdtimeout',     $dpdtimeout,    '30');
     set_or_default('ikelifetime',    $ikelifetime,   '8h');
@@ -500,6 +516,21 @@ sub write_db_link {
         unless ($forceencaps eq '' || $forceencaps eq 'auto'
             || $forceencaps eq 'no' || $forceencaps eq 'yes');
 
+    # identifiers are mandatory, @ prefixed and unique across all
+    # connections: they are how the peers recognise each other
+    my $leftid  = $c->param('leftid')  || '';
+    my $rightid = $c->param('rightid') || '';
+    return $c->l('lw_ID_REQUIRED') unless ($leftid ne '' && $rightid ne '');
+    return $c->l('lw_ID_AT') unless ($leftid =~ /^@/ && $rightid =~ /^@/);
+    return $c->l('lw_ID_NOT_UNIQUE') unless id_is_free($c, $conn, $leftid);
+    return $c->l('lw_ID_NOT_UNIQUE') unless id_is_free($c, $conn, $rightid);
+
+    # optional post-quantum preshared keys, may be left empty
+    my $ppk1 = $c->param('ppk1') || '';
+    my $ppk2 = $c->param('ppk2') || '';
+    return $c->l('lw_INVALID_PPK') if ($ppk1 ne '' && $ppk1 !~ /^[\w\+\=\/]{8,128}$/);
+    return $c->l('lw_INVALID_PPK') if ($ppk2 ne '' && $ppk2 !~ /^[\w\+\=\/]{8,128}$/);
+
     my $rightsubnet = $c->param('rightsubnet') || '';
     $idb->new_record($conn, { type => 'ipsec' });
     my $rec = $idb->get($conn);
@@ -518,13 +549,27 @@ sub write_db_link {
     set_or_default_prop($rec, 'reauth',       ($c->param('reauth') eq 'yes' ? 'yes' : ''), undef);
     set_or_delete($conn, 'forceencaps',   $forceencaps);
 
-    # IDs matter for PSK and certificates
-    if ($security eq 'secret' || $security eq 'certs') {
-        set_or_delete($conn, 'leftid',  $c->param('leftid'));
-        set_or_delete($conn, 'rightid', $c->param('rightid'));
-    } ## end if ($security eq 'secret' || $security eq 'certs')
+    $rec->set_prop('leftid',  $leftid);
+    $rec->set_prop('rightid', $rightid);
 
-    return signal_update($c, $conn);
+    # ppks=key1,V1;key2,V2, keeping only the keys that are set
+    my @ppks;
+    push @ppks, "key1,$ppk1" if $ppk1 ne '';
+    push @ppks, "key2,$ppk2" if $ppk2 ne '';
+    if (@ppks) {
+        $rec->set_prop('ppks', join(';', @ppks));
+    } ## end if (@ppks)
+    else {
+        $rec->delete_prop('ppks');
+    } ## end else [ if (@ppks) ]
+
+    # a PSK connection gets a strong random secret right away; the keys
+    # page shows it and can regenerate it
+    if ($security eq 'secret' && !$rec->prop('passwd')) {
+        $rec->set_prop('passwd', gen_random());
+    } ## end if ($security eq 'secret' && !$rec->prop('passwd'))
+
+    return signal_update($c, $conn, 'ipsec-reload');
 } ## end sub write_db_link
 
 #    set a property, or delete it when empty
@@ -600,7 +645,7 @@ sub remove_link {
         unlink $p12 if -f $p12;
     } ## end if ($conn =~ /^([a-zA-Z0-9][\_\.\-a-zA-Z0-9]*)$/)
 
-    return signal_update($c, $conn);
+    return signal_update($c, $conn, 'ipsec-delete');
 } ## end sub remove_link
 
 #    regenerate one link (re-expand + reload pluto)
@@ -608,7 +653,7 @@ sub reload_link {
     my ($c)    = @_;
     my $conn   = $c->param('conn_name') || '';
     return $c->l('lw_ERROR_OCCURED') unless $idb->get($conn);
-    return signal_update($c, $conn);
+    return signal_update($c, $conn,'ipsec-reload');
 } ## end sub reload_link
 
 #=============================================================
@@ -630,11 +675,14 @@ sub write_keys {
     } ## end if ($security eq 'secret')
 
     if ($security eq 'rsasig') {
-        my $left  = $c->param('leftrsasig')  || '';
+        my $ckaid = $c->param('leftckaid') || '';
         my $right = $c->param('rightrsasig') || '';
-        return $c->l('lw_INVALID_RSA') unless validate_rsakey($left);
+        return $c->l('lw_CKAID_REQUIRED') unless $ckaid =~ /^[0-9a-fx]+$/i;
+        # accept the raw 0s blob or a full line pasted from showhostkey
+        $right =~ s/^(?:leftrsasigkey|rightrsasigkey|pubkey)\s*=\s*//;
+        $right =~ s/^\s+|\s+$//g;
         return $c->l('lw_INVALID_RSA') unless validate_rsakey($right);
-        $rec->set_prop('leftrsasig',  $left);
+        $rec->set_prop('leftckaid',  $ckaid);
         $rec->set_prop('rightrsasig', $right);
     } ## end if ($security eq 'rsasig')
 
@@ -663,29 +711,133 @@ sub write_keys {
         } ## end if ($upload && $upload->size)
     } ## end if ($security eq 'certs')
 
-    return signal_update($c, $conn);
+    return signal_update($c, $conn , 'ipsec-reload');
 } ## end sub write_keys
 
-#    generate an RSA public key with libreswan itself,
-#    returns the key or an empty string on failure
-sub gen_rsakey {
-    my ($c)  = @_;
-    # libreswan 4 requires 2192 bits or more and stores the pair in the
-    # NSS database, printing its CKAID; the public key then comes from
-    # showhostkey
-    my $out = `timeout 300 /usr/sbin/ipsec rsasigkey 4096 2>/dev/null`;
-    if ($out =~ /CKAID\s+(\S+)/i) {
-        my $pub = `/usr/sbin/ipsec showhostkey --left --ckaid $1 2>/dev/null`;
-        if ($pub =~ /(0s[A-Za-z0-9\+\/\=]+)/) {
-            return $1;
-        } ## end if ($pub =~ /(0s[A-Za-z0-9\+\/\=]+)/)
-    } ## end if ($out =~ /CKAID\s+(\S+)/i)
-    # older rsasigkey printed the full pubkey= line
-    if ($out =~ /^pubkey\s*=\s*(0s[A-Za-z0-9\+\/\=]+)/m) {
-        return $1;
-    } ## end if ($out =~ /^pubkey\s*=\s*(0s[A-Za-z0-9\+\/\=]+)/m)
+#    list the RSA keys of the NSS database, one hashref per key with
+#    its ckaid and the raw showhostkey description line
+sub list_rsakeys {
+    my @keys = ();
+    my $out = `/usr/sbin/ipsec showhostkey --list --nssdir $nssdir 2>/dev/null`;
+    foreach my $line (split(/\n/, $out)) {
+        my ($ckaid) = $line =~ /ckaid[:=]?\s*(\S+)/i;
+        next unless $ckaid;
+        $line =~ s/^\s+|\s+$//g;
+        push @keys, { ckaid => $ckaid, desc => $line };
+    } ## end foreach my $line (split(/\n/...))
+    return \@keys;
+} ## end sub list_rsakeys
+
+#    which connection uses a ckaid, '' when the key is free
+sub ckaid_owner {
+    my ($ckaid) = @_;
+    $idb = esmith::ConfigDB::UTF8->open('ipsec_connections')
+        || esmith::ConfigDB::UTF8->create('ipsec_connections');
+    foreach my $rec ($idb->get_all_by_prop(type => 'ipsec')) {
+        return $rec->key if ($rec->prop('leftckaid') || '') eq $ckaid;
+    } ## end foreach my $rec ($idb->get_all_by_prop(...))
     return '';
-} ## end sub gen_rsakey
+} ## end sub ckaid_owner
+
+#    rows for the key table of the main page
+sub get_rsakey_rows {
+    my ($c) = @_;
+    my @rows;
+    foreach my $key (@{ list_rsakeys() }) {
+        push @rows, { ckaid => $key->{ckaid}, desc => $key->{desc}, owner => ckaid_owner($key->{ckaid}) };
+    } ## end foreach my $key (@{ list_rsakeys...})
+    return \@rows;
+} ## end sub get_rsakey_rows
+
+#    keys a connection may use: the free ones plus its own; a free key
+#    must always be listed, even to replace a corrupted key, so one is
+#    generated when none is left
+#    returns the options and an error key when key creation failed
+sub usable_ckaid_opts {
+    my ($c, $conn) = @_;
+    my @opts = ();
+    foreach my $key (@{ list_rsakeys() }) {
+        my $owner = ckaid_owner($key->{ckaid});
+        push @opts, [ "$key->{desc}" => $key->{ckaid} ] if (!$owner || $owner eq $conn);
+    } ## end foreach my $key (@{ list_rsakeys...})
+    if (!@opts) {
+        my $ckaid = new_rsakey();
+        if ($ckaid) {
+            my ($key) = grep { $_->{ckaid} eq $ckaid } @{ list_rsakeys() };
+            push @opts, [ ($key ? $key->{desc} : $ckaid) => $ckaid ];
+        } ## end if ($ckaid)
+        else {
+            return (\@opts, 'lw_KEY_CREATE_FAILED');
+        } ## end else [ if ($ckaid) ]
+    } ## end if (!@opts)
+    return (\@opts, '');
+} ## end sub usable_ckaid_opts
+
+#    generate a new RSA key pair in the NSS database,
+#    returns its ckaid or an empty string on failure
+sub new_rsakey {
+    my $out = `timeout 300 /usr/sbin/ipsec newhostkey --nssdir $nssdir --bits 4096 2>/dev/null`;
+    if ($out =~ /CKAID\s+(\S+)/i) {
+        return $1;
+    } ## end if ($out =~ /CKAID\s+(\S+)/i)
+    return '';
+} ## end sub new_rsakey
+
+#    delete a free key from the NSS database, returns '' or an error key
+sub delete_rsakey {
+    my ($ckaid) = @_;
+    return 'lw_KEY_STILL_USED' if ckaid_owner($ckaid);
+    my $rc = system('/usr/bin/certutil', '-F', "-k", "$ckaid", "-d", "sql:/var/lib/ipsec/nss");
+    return 'lw_KEY_DELETE_FAILED' if $rc != 0;
+    return '';
+} ## end sub delete_rsakey
+
+#    generate a 256 bit random value, hex encoded
+sub gen_random {
+    my $out = `/usr/bin/openssl rand -hex 32 2>/dev/null`;
+    chomp $out;
+    return $out if $out =~ /^[0-9a-f]{64}$/;
+    return join('', map { sprintf('%02x', int rand(256)) } 1 .. 32);
+} ## end sub gen_random
+
+#    split the ppks property into its two values
+sub parse_ppks {
+    my ($prop) = @_;
+    $prop //= '';
+    my ($ppk1) = $prop =~ /(?:^|;)key1,([^;]*)/;
+    my ($ppk2) = $prop =~ /(?:^|;)key2,([^;]*)/;
+    return ($ppk1 // '', $ppk2 // '');
+} ## end sub parse_ppks
+
+#    a leftid/rightid must not be used by any other connection
+sub id_is_free {
+    my ($c, $conn, $id) = @_;
+    foreach my $rec ($idb->get_all_by_prop(type => 'ipsec')) {
+        next if $rec->key eq $conn;
+        return 0 if ($rec->prop('leftid')  || '') eq $id;
+        return 0 if ($rec->prop('rightid') || '') eq $id;
+    } ## end foreach my $rec ($idb->get_all_by_prop(...))
+    return 1;
+} ## end sub id_is_free
+
+#    delete a free RSA key from the NSS database
+sub do_delkey {
+    my $c     = shift;
+    $c->app->log->info($c->log_req);
+    my $ckaid = $c->param('ckaid') || '';
+    if ($ckaid !~ /^[0-9a-fx]+$/i) {
+        $c->flash(error => $c->l('lw_KEY_DELETE_FAILED'));
+        return $c->redirect_to('/libreswan');
+    } ## end if ($ckaid !~ /^[0-9a-fx]+$/i)
+    my $err = delete_rsakey($ckaid);
+    if ($err) {
+        $c->flash(error => $c->l($err));
+    } ## end if ($err)
+    else {
+        $c->flash(success => $c->l('lw_KEY_DELETED'));
+    } ## end else [ if ($err) ]
+    return $c->redirect_to('/libreswan');
+} ## end sub do_delkey
 
 #    check an rsasigkey value looks like a public key
 sub validate_rsakey {
@@ -703,8 +855,9 @@ sub validate_rsakey {
 
 #    raise the contrib update event, returns 'OK' or a localized error
 sub signal_update {
-    my ($c, $arg) = @_;
+    my ($c, $arg, $event) = @_;
     $arg = '' unless defined $arg;
+    $event = "smeserver-libreswan-update" unless defined $event;
     # never let a user provided value reach signal-event
     my ($safe) = $arg =~ /^([a-zA-Z0-9][\_\-\.a-zA-Z0-9]*)$/;
     return $c->l('lw_ERROR_OCCURED') unless ($arg eq '' || defined $safe);

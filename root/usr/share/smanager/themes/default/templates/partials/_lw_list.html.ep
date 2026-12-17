@@ -22,4 +22,6 @@
 
   %= include 'partials/_lw_table', rows => $lw_datas->{links}
 
+  %= include 'partials/_lw_rsakeys', rsakeys => $lw_datas->{rsakeys}
+
 </div>

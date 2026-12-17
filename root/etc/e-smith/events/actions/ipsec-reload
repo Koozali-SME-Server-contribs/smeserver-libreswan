@@ -1,0 +1,43 @@
+#!/bin/bash
+
+EVENT="$1"
+CONN="$2"
+
+# 1. Strict validation of the connection name (alphanumeric, hyphen, underscore)
+if [[ ! "$CONN" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    logger -t ipsec-reload "Error: invalid or missing connection name ('$CONN')"
+    exit 1
+fi
+
+if ! /sbin/e-smith/db ipsec_connections get "$CONN" >/dev/null 2>&1; then
+    logger -t ipsec-reload "Info: connection '$CONN' not found in ipsec_connections DB, skipping"
+    exit 0
+fi
+
+# 2. Read properties from the SME database
+STATUS=$(/sbin/e-smith/db ipsec_connections getprop "$CONN" status)
+AUTO=$(/sbin/e-smith/db ipsec_connections getprop "$CONN" auto)
+
+# 3. Cleanly tear down the tunnel and reload secrets/certificates
+/usr/sbin/ipsec down "$CONN" >/dev/null 2>&1
+/usr/sbin/ipsec rereadall >/dev/null 2>&1
+
+# 4. If the connection is disabled or removed from the DB, delete it from pluto
+if [[ "$STATUS" != "enabled" ]]; then
+    /usr/sbin/ipsec delete "$CONN" >/dev/null 2>&1
+    exit 0
+fi
+
+# 5. Reload the connection definition
+if ! /usr/sbin/ipsec replace "$CONN"; then
+    logger -t ipsec-reload "Error: 'ipsec replace $CONN' failed"
+    exit 1
+fi
+
+# 6. Bring up the tunnel only if configured as an initiator (auto=start or ondemand)
+if [[ "$AUTO" == "start" || "$AUTO" == "ondemand" ]]; then
+    /usr/sbin/ipsec up "$CONN" &
+fi
+
+exit 0
+

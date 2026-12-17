@@ -127,16 +127,6 @@
 
     <p>
       <span class=label>
-        %= l 'lw_LABEL_DPDACTION'
-      </span><span class=data>
-        % param 'dpdaction' => $lw_datas->{service}{dpdaction} unless param 'dpdaction';
-        %= select_field 'dpdaction' => [ 'clear', 'hold', 'restart' ], class => 'input';
-        <br><span class="description"><%= l 'lw_DESC_DPDACTION' %></span>
-      </span>
-    </p>
-
-    <p>
-      <span class=label>
         %= l 'lw_LABEL_DPDDELAY'
       </span><span class=data>
         % param 'dpddelay' => $lw_datas->{service}{dpddelay} unless param 'dpddelay';

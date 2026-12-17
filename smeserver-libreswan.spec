@@ -24,13 +24,13 @@ Libreswan is a free software implementation of the most widely supported and sta
 %changelog
 * Tue Dec 15 2026 Jean-Philippe Pialasse <tests@pialasse.com> 0.5-45.sme
 - add Server Manager 2 (smanager) panel using Mojolicious [SME: 13912]
+  with suppot of mistral vibe
 - remove phase2,as always esp [SME: 13916]
 - add support for 2 ppks [SME: 13913]
+- add dedicated events
 - TODO 
-  fix js for connection setting
-  make dedicated event
-  reload shoudl only reload one connection
-  fix rsa generator, add psk one and fix the cert upload.
+  reorder ppks,  rsa generator, add psk  
+  handle cert connexions
    
 * Tue Jul 07 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-44.sme
 - Fix migrate scripts

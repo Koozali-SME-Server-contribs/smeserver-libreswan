@@ -67,4 +67,34 @@ $event = "logrotate";
 safe_symlink("restart", "root/etc/e-smith/events/$event/services2adjust/ipsec");
 
 
+#--------------------------------------------------
+# actions for ipsec-reload event
+#--------------------------------------------------
+$event = "ipsec-reload";
+foreach my $file (qw(
+        /etc/ipsec.conf
+        /etc/ipsec.secrets
+        /etc/ipsec.d/ipsec.conf
+        /etc/ipsec.d/ipsec.secrets
+))
+{
+    templates2events($file,$event));
+}
+event_link( $event, "ipsec-reload", "89");
+
+
+#--------------------------------------------------
+# actions for ipsec-delete event
+#--------------------------------------------------
+$event = "ipsec-delete";
+foreach my $file (qw(
+        /etc/ipsec.conf
+        /etc/ipsec.secrets
+        /etc/ipsec.d/ipsec.conf
+        /etc/ipsec.d/ipsec.secrets
+))
+{
+    templates2events($file,$event));
+}
+event_link( $event, "ipsec-delete", "02");
 

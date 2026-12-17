@@ -136,13 +136,13 @@ msgid "lw_LABEL_LEFTID"
 msgstr "Local ID (leftid)"
 
 msgid "lw_DESC_LEFTID"
-msgstr "Optional local identifier, used with PSK and certificates. It MUST start with @ (e.g. @koozali), otherwise libreswan looks it up as a DNS name to resolve"
+msgstr "Mandatory and unique across all connections. It MUST start with @ (e.g. @koozali), otherwise libreswan looks it up as a DNS name to resolve"
 
 msgid "lw_LABEL_RIGHTID"
 msgstr "Remote ID (rightid)"
 
 msgid "lw_DESC_RIGHTID"
-msgstr "Optional peer identifier, used with PSK and certificates. It MUST start with @ (e.g. @koozali), otherwise libreswan looks it up as a DNS name to resolve"
+msgstr "Mandatory and unique across all connections. It MUST start with @ (e.g. @koozali), otherwise libreswan looks it up as a DNS name to resolve"
 
 msgid "lw_LABEL_PFS"
 msgstr "Perfect Forward Secrecy (pfs)"
@@ -166,31 +166,16 @@ msgid "lw_LABEL_PSK"
 msgstr "Pre-shared key (PSK)"
 
 msgid "lw_DESC_PSK"
-msgstr "Enter the shared secret, at least 20 random characters recommended"
+msgstr "Shared secret, generated automatically when the connection is created. It must be identical on both sides; use Regenerate to create a new one"
 
 msgid "lw_DESC_RSA_KEYS"
-msgstr "This tunnel uses raw RSA public keys.<br>Paste your public key (pubkey=...) in the local field and the peer public key in the remote field,<br>or tick the generation box below to create a new local pair."
-
-msgid "lw_KEY_GENERATED"
-msgstr "A new RSA key pair has been generated in the NSS database. The public key is prefilled below: review it then press Save to keep it"
-
-msgid "lw_LABEL_LEFTRSA"
-msgstr "Local RSA public key (leftrsasigkey)"
-
-msgid "lw_DESC_LEFTRSA"
-msgstr "Public key of this server"
+msgstr "This tunnel uses raw RSA public keys.<br>Choose the local key from the list (libreswan NSS database) and paste the peer public key in the remote field."
 
 msgid "lw_LABEL_RIGHTRSA"
 msgstr "Remote RSA public key (rightrsasigkey)"
 
 msgid "lw_DESC_RIGHTRSA"
 msgstr "Public key of the remote peer"
-
-msgid "lw_GENERATE_KEY"
-msgstr "Generate a new key"
-
-msgid "lw_DESC_GENERATE_KEY"
-msgstr "Tick to run ipsec rsasigkey 4096: the key pair is stored in the NSS database and the public key will be displayed here (may take a few minutes)"
 
 msgid "lw_DESC_CERT_KEYS"
 msgstr "This tunnel uses X.509 certificates (PKI).<br>Enter the certificate nicknames and upload the PKCS#12 (.p12) bundle holding the certificate and its private key.<br>The bundle is stored as /etc/ipsec.d/private/&lt;tunnel&gt;.p12 and can be downloaded back at any time."
@@ -309,9 +294,6 @@ msgstr "Force UDP encapsulation (encapsulation)"
 msgid "lw_DESC_FORCEENCAPS"
 msgstr "auto lets libreswan decide, yes forces ESP in UDP (NAT always), no disables it. The service setting is the default for links which do not define it"
 
-msgid "lw_KEYGEN_FAILED"
-msgstr "The RSA key pair generation failed: see /var/log/messages, make sure the ipsec service is running (the NSS database is then open) and try again"
-
 msgid "lw_FORCEENCAPS_DEFAULT"
 msgstr "Service default"
 
@@ -342,12 +324,6 @@ msgstr "IPsec SA lifetime (salifetime)"
 msgid "lw_DESC_LIFETIME"
 msgstr "How long an SA lives before renegotiation, e.g. 3600s, 8h or 1d"
 
-msgid "lw_LABEL_DPDACTION"
-msgstr "Dead Peer Detection action (dpdaction)"
-
-msgid "lw_DESC_DPDACTION"
-msgstr "What to do when the peer is not answering anymore"
-
 msgid "lw_LABEL_DPDDELAY"
 msgstr "DPD delay in seconds (dpddelay)"
 
@@ -366,9 +342,6 @@ msgstr "Invalid auto value, expected add, route, start or ondemand"
 msgid "lw_INVALID_CONNECTIONTYPE"
 msgstr "Invalid connection type, expected tunnel or transport"
 
-msgid "lw_INVALID_DPDACTION"
-msgstr "Invalid DPD action, expected clear, hold or restart"
-
 msgid "lw_INVALID_DPDTIME"
 msgstr "DPD values must be numbers of seconds"
 
@@ -380,3 +353,86 @@ msgstr "Invalid authentication method, expected secret, rsasig or certs"
 
 msgid "lw_INVALID_PFS"
 msgstr "Invalid PFS value, expected yes or no"
+
+msgid "lw_LABEL_LEFTCKAID"
+msgstr "Local key (leftckaid)"
+
+msgid "lw_DESC_LEFTCKAID"
+msgstr "Local public key, chosen by CKAID from the libreswan NSS database (/var/lib/ipsec/nss). Only free keys or keys already owned by this connection are listed; a free key is always offered, even to replace a corrupted one. The association is stored in the leftckaid property"
+
+msgid "lw_LABEL_RSAKEYS"
+msgstr "RSA keys of the NSS database"
+
+msgid "lw_NO_RSAKEY"
+msgstr "No RSA key in the NSS database"
+
+msgid "lw_KEY_CKAID"
+msgstr "Key (CKAID)"
+
+msgid "lw_KEY_OWNER"
+msgstr "Owned by"
+
+msgid "lw_KEY_FREE"
+msgstr "not associated"
+
+msgid "lw_DELETE_KEY"
+msgstr "Delete"
+
+msgid "lw_KEY_DELETED"
+msgstr "Key deleted from the NSS database"
+
+msgid "lw_KEY_STILL_USED"
+msgstr "A key owned by a connection cannot be deleted"
+
+msgid "lw_KEY_DELETE_FAILED"
+msgstr "Key deletion failed"
+
+msgid "lw_KEY_CREATE_FAILED"
+msgstr "Creating a new RSA key in the NSS database failed: check the ipsec service and /var/log/messages"
+
+msgid "lw_REGEN_PSK"
+msgstr "Regenerate the PSK"
+
+msgid "lw_DESC_REGEN_PSK"
+msgstr "Generates a new random secret (openssl rand -hex 32) and stores it: it must then be identical on both sides"
+
+msgid "lw_PSK_REGENERATED"
+msgstr "New PSK generated and stored"
+
+msgid "lw_REGEN_PPK"
+msgstr "Regenerate the PPKs"
+
+msgid "lw_DESC_REGEN_PPK"
+msgstr "Generates two new random PPKs (openssl rand -hex 32) and stores them: they must be identical on both sides, and changed on both sides if they may have been compromised"
+
+msgid "lw_PPK_REGENERATED"
+msgstr "New PPKs generated and stored"
+
+msgid "lw_LABEL_PPK1"
+msgstr "PPK 1 (key1)"
+
+msgid "lw_LABEL_PPK2"
+msgstr "PPK 2 (key2)"
+
+msgid "lw_DESC_PPK"
+msgstr "Post-quantum preshared key (PPK, IKEv2), generated automatically for a new connection. It must be identical on both sides if set, but may be empty. Setting one is recommended to protect against Harvest now, decrypt later, and it should be changed on both sides if it may have been compromised"
+
+msgid "lw_DESC_PPK2"
+msgstr "Optional second PPK (empty = no PPK 2)"
+
+msgid "lw_INVALID_PPK"
+msgstr "PPKs must hold at least 8 characters (letters, digits, +, =, /)"
+
+msgid "lw_ID_REQUIRED"
+msgstr "Identifiers (leftid and rightid) are mandatory"
+
+msgid "lw_ID_AT"
+msgstr "Identifiers must start with @ (e.g. @koozali)"
+
+msgid "lw_ID_NOT_UNIQUE"
+msgstr "This identifier is already used by another connection"
+
+msgid "lw_CKAID_REQUIRED"
+msgstr "Choose a local key (leftckaid)"
+msgid "lw_LINK"
+msgstr "Link state"

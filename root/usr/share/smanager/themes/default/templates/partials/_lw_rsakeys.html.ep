@@ -1,0 +1,35 @@
+<div id='lw_rsakeys'>
+
+  <p><b><%= l 'lw_LABEL_RSAKEYS' %></b><br></p>
+  % my $rsakeys = stash('rsakeys') // [];
+  % if (! scalar @$rsakeys) {
+  <b><%= l 'lw_NO_RSAKEY' %></b><br>
+  % } else {
+  <table class="sme-border"><tbody>
+    <tr>
+      <th class='sme-border'>
+        %= l 'lw_KEY_CKAID'
+      </th><th class='sme-border'>
+        %= l 'lw_KEY_OWNER'
+      </th><th class='sme-border'>
+        %= l 'ACTION'
+      </th>
+    </tr>
+    % foreach my $key (@$rsakeys) {
+      <tr>
+        %= t td => (class => 'sme-border') => $key->{ckaid}
+        %= t td => (class => 'sme-border') => ($key->{owner} || l('lw_KEY_FREE'))
+        <td class='sme-border'>
+        % unless ($key->{owner}) {
+          %= form_for '/libreswan/delkey' => (method => 'POST') => begin
+            %= hidden_field 'ckaid' => $key->{ckaid}
+            %= submit_button l('lw_DELETE_KEY'), class => 'action'
+          % end
+        % }
+        </td>
+      </tr>
+    % }
+  </tbody></table>
+  % }
+
+</div>

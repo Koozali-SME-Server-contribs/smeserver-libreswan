@@ -26,12 +26,16 @@
     </p>
     %= submit_button l('SAVE'), class => 'action'
   % end
+
+  %= form_for '/libreswan/keys' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'KEY'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+    %= submit_button l('lw_REGEN_PSK'), name => 'regenpsk', class => 'action'
+  % end
+  <p><span class="description"><%= l 'lw_DESC_REGEN_PSK' %></span></p>
+
   % } elsif ($lw_datas->{security} eq 'rsasig') {
   <p><%= $c->lw_txt(l 'lw_DESC_RSA_KEYS') %><br></p>
-
-  % if ($lw_datas->{generated}) {
-  <p><span class='lw-ok'><%= l 'lw_KEY_GENERATED' %></span><br></p>
-  % }
 
   %= form_for '/libreswan/keys' => (method => 'POST') => begin
     %= hidden_field 'trt' => 'KEY'
@@ -45,12 +49,11 @@
     </p>
     <p>
       <span class=label>
-        %= $c->lw_txt(l 'lw_LABEL_LEFTRSA')
+        %= $c->lw_txt(l 'lw_LABEL_LEFTCKAID')
       </span><span class=data>
-        %= text_area 'leftrsasig' => begin
-<%= param 'leftrsasig' ? param 'leftrsasig' : ($lw_datas->{generated} || $lw_datas->{leftrsasig}) %>
-        % end
-        <br><span class="description"><%= l 'lw_DESC_LEFTRSA' %></span>
+        % param 'leftckaid' => $lw_datas->{leftckaid} unless param 'leftckaid';
+        %= select_field 'leftckaid' => $lw_datas->{ckaid_opts}, class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_LEFTCKAID') %></span>
       </span>
     </p>
     <p>
@@ -58,23 +61,14 @@
         %= $c->lw_txt(l 'lw_LABEL_RIGHTRSA')
       </span><span class=data>
         %= text_area 'rightrsasig' => begin
-<%= $lw_datas->{rightrsasig} %>
+<%= param 'rightrsasig' ? param 'rightrsasig' : $lw_datas->{rightrsasig} %>
         % end
-        <br><span class="description"><%= l 'lw_DESC_RIGHTRSA' %></span>
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_RIGHTRSA') %></span>
       </span>
     </p>
-    % unless ($lw_datas->{generated}) {
-    <p>
-      <span class=label>
-        %= l 'lw_GENERATE_KEY'
-      </span><span class=data>
-        %= check_box 'genrsa' => 1, id => 'genrsa'
-        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_GENERATE_KEY') %></span>
-      </span>
-    </p>
-    % }
     %= submit_button l('SAVE'), class => 'action'
   % end
+
   % } else {
   <p><%= $c->lw_txt(l 'lw_DESC_CERT_KEYS') %><br></p>
 
@@ -126,6 +120,15 @@
     % }
     %= submit_button l('SAVE'), class => 'action'
   % end
+  % }
+
+  % if ($lw_datas->{ipsecversion} eq 'ikev2') {
+  %= form_for '/libreswan/keys' => (method => 'POST') => begin
+    %= hidden_field 'trt' => 'KEY'
+    %= hidden_field 'conn_name' => $lw_datas->{conn_name}
+    %= submit_button l('lw_REGEN_PPK'), name => 'regenppk', class => 'action'
+  % end
+  <p><span class="description"><%= $c->lw_txt(l 'lw_DESC_REGEN_PPK') %></span></p>
   % }
 
   %= form_for '/libreswan' => (method => 'GET') => begin

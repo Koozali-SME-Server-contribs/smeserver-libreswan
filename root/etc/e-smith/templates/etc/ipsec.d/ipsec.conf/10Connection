@@ -50,7 +50,7 @@
                         #this is the way for left
                         my $leftckaid = $ipsecDB->get_prop( $ipsecprop, 'leftckaid' )
                             || '';
-                        $OUT .= "    leftckaid=$leftckaid\n";
+                        $OUT .= "    leftckaid=$leftckaid\n" if $leftckaid;
                         my $rightrsasig = $ipsecDB->get_prop( $ipsecprop, 'rightrsasig' )
                             || '';
                         $OUT .= "    rightrsasigkey=$rightrsasig\n";
@@ -222,7 +222,7 @@
                             $OUT .= "    ppk=insist\n";
                             $OUT .= "    ppk-ids=\"$ppk_ids_list\"\n";
                         }
-                    }                    my $ppks = $ipsecDB->get_prop( $ipsecprop, 'ppks' ) || "";
+                    }
 
                     if ( $security eq 'certs' ) {
                         my $rightid = ( $ipsecDB->get_prop( $ipsecprop, 'rightid' ) || '%fromcert' );
