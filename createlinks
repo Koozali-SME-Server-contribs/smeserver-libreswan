@@ -78,7 +78,7 @@ foreach my $file (qw(
         /etc/ipsec.d/ipsec.secrets
 ))
 {
-    templates2events($file,$event));
+    templates2events($file,$event);
 }
 event_link( $event, "ipsec-reload", "89");
 
@@ -94,7 +94,7 @@ foreach my $file (qw(
         /etc/ipsec.d/ipsec.secrets
 ))
 {
-    templates2events($file,$event));
+    templates2events($file,$event);
 }
 event_link( $event, "ipsec-delete", "02");
 

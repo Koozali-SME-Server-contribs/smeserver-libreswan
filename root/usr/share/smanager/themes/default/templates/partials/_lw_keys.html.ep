@@ -24,6 +24,26 @@
         <br><span class="description"><%= l 'lw_DESC_PSK' %></span>
       </span>
     </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK1'
+      </span><span class=data>
+        % param 'ppk1' => $lw_datas->{ppk1} unless param 'ppk1';
+        %= text_field 'ppk1', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK') %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK2'
+      </span><span class=data>
+        % param 'ppk2' => $lw_datas->{ppk2} unless param 'ppk2';
+        %= text_field 'ppk2', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK2') %></span>
+      </span>
+    </p>
+
     %= submit_button l('SAVE'), class => 'action'
   % end
 
@@ -52,20 +72,50 @@
         %= $c->lw_txt(l 'lw_LABEL_LEFTCKAID')
       </span><span class=data>
         % param 'leftckaid' => $lw_datas->{leftckaid} unless param 'leftckaid';
-        %= select_field 'leftckaid' => $lw_datas->{ckaid_opts}, class => 'input';
+        %= select_field 'leftckaid' => $lw_datas->{ckaid_opts}, class => 'input', id => 'leftckaid', 'data-pubkeys' => $lw_datas->{ckaid_pubkeys_json} // '{}';
         <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_LEFTCKAID') %></span>
       </span>
     </p>
+    <p>
+
+%= javascript '/js/libreswan-ckaid.js'
+    <span class=label>
+        %= $c->lw_txt(l 'lw_LABEL_LEFTRSA')
+      </span><span class=data>
+        %= text_area 'leftrsasig' => ($lw_datas->{leftrsasig} // ''), id       => 'leftrsasig',        readonly => 'readonly'
+      </span>
+    </p>
+    
     <p>
       <span class=label>
         %= $c->lw_txt(l 'lw_LABEL_RIGHTRSA')
       </span><span class=data>
         %= text_area 'rightrsasig' => begin
-<%= param 'rightrsasig' ? param 'rightrsasig' : $lw_datas->{rightrsasig} %>
+<%= param('rightrsasig') // $lw_datas->{rightrsasig} // '' %>
         % end
         <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_RIGHTRSA') %></span>
       </span>
     </p>
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK1'
+      </span><span class=data>
+        % param 'ppk1' => $lw_datas->{ppk1} unless param 'ppk1';
+        %= text_field 'ppk1', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK') %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK2'
+      </span><span class=data>
+        % param 'ppk2' => $lw_datas->{ppk2} unless param 'ppk2';
+        %= text_field 'ppk2', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK2') %></span>
+      </span>
+    </p>
+
     %= submit_button l('SAVE'), class => 'action'
   % end
 
@@ -118,7 +168,29 @@
       </span>
     </p>
     % }
-    %= submit_button l('SAVE'), class => 'action'
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK1'
+      </span><span class=data>
+        % param 'ppk1' => $lw_datas->{ppk1} unless param 'ppk1';
+        %= text_field 'ppk1', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK') %></span>
+      </span>
+    </p>
+
+    <p>
+      <span class=label>
+        %= l 'lw_LABEL_PPK2'
+      </span><span class=data>
+        % param 'ppk2' => $lw_datas->{ppk2} unless param 'ppk2';
+        %= text_field 'ppk2', class => 'input';
+        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK2') %></span>
+      </span>
+    </p>
+
+
+   %= submit_button l('SAVE'), class => 'action'
   % end
   % }
 

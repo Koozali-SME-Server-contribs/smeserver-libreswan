@@ -28,9 +28,7 @@ Libreswan is a free software implementation of the most widely supported and sta
 - remove phase2,as always esp [SME: 13916]
 - add support for 2 ppks [SME: 13913]
 - add dedicated events
-- TODO 
-  reorder ppks,  rsa generator, add psk  
-  handle cert connexions
+- TODO cert auth interface
    
 * Tue Jul 07 2026 John Crisp <jcrisp@safeandsoundit.co.uk> 0.5-44.sme
 - Fix migrate scripts

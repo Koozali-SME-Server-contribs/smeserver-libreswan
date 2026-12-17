@@ -31,7 +31,8 @@ fi
 # 5. Reload the connection definition
 if ! /usr/sbin/ipsec replace "$CONN"; then
     logger -t ipsec-reload "Error: 'ipsec replace $CONN' failed"
-    exit 1
+    # soft fail if we arein process of building the config
+    exit 0
 fi
 
 # 6. Bring up the tunnel only if configured as an initiator (auto=start or ondemand)

@@ -162,26 +162,6 @@
       </span>
     </p>
 
-    <p>
-      <span class=label>
-        %= l 'lw_LABEL_PPK1'
-      </span><span class=data>
-        % param 'ppk1' => $lw_datas->{ppk1} unless param 'ppk1';
-        %= text_field 'ppk1', class => 'input';
-        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK') %></span>
-      </span>
-    </p>
-
-    <p>
-      <span class=label>
-        %= l 'lw_LABEL_PPK2'
-      </span><span class=data>
-        % param 'ppk2' => $lw_datas->{ppk2} unless param 'ppk2';
-        %= text_field 'ppk2', class => 'input';
-        <br><span class="description"><%= $c->lw_txt(l 'lw_DESC_PPK2') %></span>
-      </span>
-    </p>
-
     %= submit_button l('NEXT'), class => 'action'
   % end
 

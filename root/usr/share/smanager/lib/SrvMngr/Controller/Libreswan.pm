@@ -49,6 +49,7 @@ package SrvMngr::Controller::Libreswan;
 use strict;
 use warnings;
 use Mojo::Base 'Mojolicious::Controller';
+use Mojo::JSON qw(encode_json);
 use Mojo::ByteStream;
 use Locale::gettext;
 use SrvMngr::I18N;
@@ -136,7 +137,6 @@ sub do_display {
                 $lw_datas{'pfs'}         = $rec->prop('pfs')         || 'yes';
                 $lw_datas{'reauth'}      = $rec->prop('reauth')      || '';
                 $lw_datas{'forceencaps'} = $rec->prop('forceencaps') || '';
-                ($lw_datas{'ppk1'}, $lw_datas{'ppk2'}) = parse_ppks($rec->prop('ppks'));
             } ## end if ($rec)
         } ## end if (($lw_datas{'action'} eq 'modify') && $lw_datas{'conn_name'})
         else {
@@ -153,10 +153,6 @@ sub do_display {
             $lw_datas{'pfs'}          = 'yes';
             $lw_datas{'reauth'}       = '';
             $lw_datas{'forceencaps'}  = '';
-            # PPKs come prefilled for a new connection; the admin may
-            # clear them or replace them with the peer values
-            $lw_datas{'ppk1'} = gen_random();
-            $lw_datas{'ppk2'} = gen_random();
         } ## end else [ if (($lw_datas{'action'} eq 'modify') && $lw_datas{'conn_name'})]
     } ## end if ($trt eq 'NCF')
 
@@ -168,16 +164,40 @@ sub do_display {
             || $cdb->get_prop('ipsec', 'ipsecversion') || 'ikev2';
         $lw_datas{'passwd'}     = ($rec && $rec->prop('passwd'))     || '';
         $lw_datas{'leftckaid'}  = ($rec && $rec->prop('leftckaid'))  || '';
+        $lw_datas{'leftrsasig'} = get_pubkey_from_ckaid($c,$lw_datas{'leftckaid'}) ;
+        my %ckaid_pubkeys;
+
         $lw_datas{'rightrsasig'} = ($rec && $rec->prop('rightrsasig')) || '';
         $lw_datas{'leftcert'}   = ($rec && $rec->prop('leftcert'))   || '';
         $lw_datas{'rightcert'}  = ($rec && $rec->prop('rightcert'))  || '';
         $lw_datas{'has_p12'}    = (-f "$p12dir/$lw_datas{'conn_name'}.p12") ? 1 : 0;
+        ($lw_datas{'ppk1'}, $lw_datas{'ppk2'}) = parse_ppks($rec->prop('ppks'));
         # rsasig: local keys are chosen by CKAID in the NSS database
         if ($lw_datas{'security'} eq 'rsasig') {
             my ($opts, $err) = usable_ckaid_opts($c, $lw_datas{'conn_name'});
             $lw_datas{'ckaid_opts'} = $opts;
             $c->stash(error => $c->l($err)) if $err;
         } ## end if ($lw_datas{'security'} eq 'rsasig')
+        if   ( $lw_datas{'leftckaid'} eq '' ) {
+            $lw_datas{'leftckaid'} = ref($lw_datas{'ckaid_opts'}[0]) ? $lw_datas{'ckaid_opts'}[0][1] : $lw_datas{'ckaid_opts'}[0];
+            $lw_datas{'leftrsasig'} = get_pubkey_from_ckaid($c, $lw_datas{'leftckaid'}) // '';
+        }
+        # add all ckaid
+        for my $opt (@{ $lw_datas{'ckaid_opts'} // [] }) {
+            my $ckaid = ref($opt) eq 'ARRAY' ? $opt->[1]
+                      : ref($opt) eq 'HASH'  ? ($opt->{value} // $opt->{ckaid})
+                      : $opt;
+
+            next unless defined $ckaid && $ckaid ne '';
+            next if exists $ckaid_pubkeys{$ckaid};
+
+            my $pk = get_pubkey_from_ckaid($c, $ckaid);
+            $ckaid_pubkeys{$ckaid} = $pk if defined $pk;
+        }
+        # JSON for template
+
+        $lw_datas{'ckaid_pubkeys_json'} = encode_json(\%ckaid_pubkeys);
+
     } ## end if ($trt eq 'KEY')
 
     if ($trt eq 'REM') {
@@ -525,12 +545,6 @@ sub write_db_link {
     return $c->l('lw_ID_NOT_UNIQUE') unless id_is_free($c, $conn, $leftid);
     return $c->l('lw_ID_NOT_UNIQUE') unless id_is_free($c, $conn, $rightid);
 
-    # optional post-quantum preshared keys, may be left empty
-    my $ppk1 = $c->param('ppk1') || '';
-    my $ppk2 = $c->param('ppk2') || '';
-    return $c->l('lw_INVALID_PPK') if ($ppk1 ne '' && $ppk1 !~ /^[\w\+\=\/]{8,128}$/);
-    return $c->l('lw_INVALID_PPK') if ($ppk2 ne '' && $ppk2 !~ /^[\w\+\=\/]{8,128}$/);
-
     my $rightsubnet = $c->param('rightsubnet') || '';
     $idb->new_record($conn, { type => 'ipsec' });
     my $rec = $idb->get($conn);
@@ -552,17 +566,20 @@ sub write_db_link {
     $rec->set_prop('leftid',  $leftid);
     $rec->set_prop('rightid', $rightid);
 
-    # ppks=key1,V1;key2,V2, keeping only the keys that are set
-    my @ppks;
-    push @ppks, "key1,$ppk1" if $ppk1 ne '';
-    push @ppks, "key2,$ppk2" if $ppk2 ne '';
-    if (@ppks) {
-        $rec->set_prop('ppks', join(';', @ppks));
-    } ## end if (@ppks)
-    else {
-        $rec->delete_prop('ppks');
-    } ## end else [ if (@ppks) ]
+    # add an optional pair of pkks on all new  conn
+    if ($action ne 'modify') {
+        # PPKs come prefilled for a new connection; the admin may
+        # clear them or replace them with the peer values
+        my $ppk1 = gen_random();
+        my $ppk2 = gen_random();
+        my @ppks;
+        push @ppks, "key1,$ppk1" if $ppk1 ne '';
+        push @ppks, "key2,$ppk2" if $ppk2 ne '';
+        if (@ppks) {
+            $rec->set_prop('ppks', join(';', @ppks));
+        } ## end if (@ppks)
 
+    }
     # a PSK connection gets a strong random secret right away; the keys
     # page shows it and can regenerate it
     if ($security eq 'secret' && !$rec->prop('passwd')) {
@@ -668,6 +685,22 @@ sub write_keys {
     return $c->l('lw_ERROR_OCCURED') unless $rec;
     my $security = $rec->prop('security') || 'secret';
 
+    # optional post-quantum preshared keys, may be left empty
+    my $ppk1 = $c->param('ppk1') || '';
+    my $ppk2 = $c->param('ppk2') || '';
+    return $c->l('lw_INVALID_PPK') if ($ppk1 ne '' && $ppk1 !~ /^[\w\+\=\/]{8,128}$/);
+    return $c->l('lw_INVALID_PPK') if ($ppk2 ne '' && $ppk2 !~ /^[\w\+\=\/]{8,128}$/);
+    # ppks=key1,V1;key2,V2, keeping only the keys that are set
+    my @ppks;
+    push @ppks, "key1,$ppk1" if $ppk1 ne '';
+    push @ppks, "key2,$ppk2" if $ppk2 ne '';
+    if (@ppks) {
+        $rec->set_prop('ppks', join(';', @ppks));
+    } ## end if (@ppks)
+    else {
+        $rec->delete_prop('ppks');
+    } ## end else [ if (@ppks) ]
+
     if ($security eq 'secret') {
         my $passwd = $c->param('passwd') || '';
         return $c->l('lw_INVALID_PSK') unless ($passwd ne '' && $passwd !~ /"/);
@@ -756,11 +789,19 @@ sub get_rsakey_rows {
 sub usable_ckaid_opts {
     my ($c, $conn) = @_;
     my @opts = ();
+    my $has_free = 0;
     foreach my $key (@{ list_rsakeys() }) {
         my $owner = ckaid_owner($key->{ckaid});
-        push @opts, [ "$key->{desc}" => $key->{ckaid} ] if (!$owner || $owner eq $conn);
+        #push @opts, [ "$key->{desc}" => $key->{ckaid} ] if (!$owner || $owner eq $conn);
+        if (!$owner) {
+            $has_free = 1;
+            push @opts, [ "$key->{desc}" => $key->{ckaid} ];
+        }
+        elsif ($conn && $owner eq $conn) {
+            push @opts, [ "$key->{desc}" => $key->{ckaid} ];
+        }
     } ## end foreach my $key (@{ list_rsakeys...})
-    if (!@opts) {
+    if (!$has_free) {
         my $ckaid = new_rsakey();
         if ($ckaid) {
             my ($key) = grep { $_->{ckaid} eq $ckaid } @{ list_rsakeys() };
@@ -842,7 +883,8 @@ sub do_delkey {
 #    check an rsasigkey value looks like a public key
 sub validate_rsakey {
     my ($key) = @_;
-    return 0 unless $key;
+    # we are ok with key empty
+    return 1 unless $key;
     # either the full pubkey= line or a base64 blob
     return 1 if $key =~ /^pubkey\s*=\s*0s[A-Za-z0-9\+\/\=]+/;
     return 1 if $key =~ /^0s[A-Za-z0-9\+\/\=]+$/;
@@ -952,5 +994,42 @@ sub valid_ip_number {
     return 0 unless defined $ip && $ip ne '';
     return Net::IP->new($ip) ? 1 : 0;
 } ## end sub valid_ip_number
+
+sub get_pubkey_from_ckaid {
+    my ($c, $ckaid, $format) = @_;
+    $format //= 'raw'; # 'raw' (0sAwEAA...) or 'pem' (-----BEGIN PUBLIC KEY-----)
+
+    # 1. Validate hex CKAID strictly before passing to shell
+    return undef unless defined $ckaid && $ckaid =~ /\A([0-9a-fA-F]{8,128})\z/;
+    my $clean_ckaid = $1;
+
+    # 2. Choose flag (--left outputs leftrsasigkey=0s..., --pem outputs PEM)
+    my $flag = ($format eq 'pem') ? '--pem' : '--left';
+
+    # 3. Execute ipsec showhostkey safely via list-form open (no shell interpolation)
+    open(my $fh, '-|', '/usr/sbin/ipsec', 'showhostkey', $flag, '--ckaid', $clean_ckaid)
+        or return undef;
+
+    my $output = do { local $/; <$fh> };
+    close($fh);
+
+    return undef unless defined $output && $output ne '';
+
+    if ($format eq 'pem') {
+        # Return clean PEM block
+        if ($output =~ /(-----BEGIN PUBLIC KEY-----.*?-----END PUBLIC KEY-----)/s) {
+            return $1;
+        }
+    } else {
+        # Extract the base64 raw RSA key value (0s...) from leftrsasigkey=...
+        if ($output =~ /leftrsasigkey=(0s[A-Za-z0-9+\/=]+)/) {
+            return $1;
+        }
+    }
+
+    return undef;
+}
+
+
 
 1;
